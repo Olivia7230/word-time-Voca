@@ -76,6 +76,31 @@
       report.gapTitleToPills = (title && pills) ? Math.round(pills.getBoundingClientRect().top - title.getBoundingClientRect().bottom) : null;
       report.streak = byId('streakCount') ? byId('streakCount').textContent : null;
       report.coins = byId('coinCount') ? byId('coinCount').textContent : null;
+    } else if (view === 'titlecheck') {
+      w.scrollTo(0, 0);
+      await sleep(400);
+      var chips = qa('.day-chip[data-day]');
+      report.fontLoaded = d.fonts.check('27px WordTimeItim');
+      report.fonts = Array.prototype.slice.call(d.fonts).map(function (f) { return f.family + ':' + f.status; });
+      report.days = [];
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].click();
+        await sleep(40);
+        var t = byId('heroTitle');
+        var rg = d.createRange(); rg.selectNodeContents(t);
+        var rects = Array.prototype.slice.call(rg.getClientRects());
+        var tops = {};
+        rects.forEach(function (rc) { tops[Math.round(rc.top) + ':' + Math.round(rc.height) + ':' + Math.round(rc.width) + ':' + Math.round(rc.left)] = 1; });
+        var keyLines = {};
+        rects.forEach(function (rc) { keyLines[Math.round(rc.top)] = 1; });
+        var ts = w.getComputedStyle(t);
+        var main = t.parentElement;
+        report.days.push({ day: chips[i].getAttribute('data-day'), text: t.textContent, lines: Object.keys(keyLines).length, rects: rects.length, w: Math.round(t.scrollWidth), cw: Math.round(t.clientWidth), mainW: Math.round(main.clientWidth), h: Math.round(t.getBoundingClientRect().height), fs: ts.fontSize, ff: ts.fontFamily.split(',')[0], rangeW: Math.round(rects.reduce(function (a, rc) { return Math.max(a, rc.right); }, 0) - rects.reduce(function (a, rc) { return Math.min(a, rc.left); }, 1e9)) });
+      }
+      report.errs = window.__errs;
+      window.__report = report;
+      document.documentElement.dataset.ready = view;
+      return;
     } else {
       var tabc = q('.tab-btn[data-tab="card"]');
       tabc.click();
