@@ -27,8 +27,8 @@
       if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
     });
   } catch (e) {}
-  for (var i = 1; i <= 6; i++) localStorage.setItem('vocab_d1_' + ('00' + i).slice(-3), '1');
-  var paid = ['001', '002', '003', '004', '005', '006'];
+  ['001', '003', '005'].forEach(function (id) { localStorage.setItem('vocab_d1_' + id, '1'); });
+  var paid = ['001', '003', '005'];
   localStorage.setItem('wt_done_paid', JSON.stringify(paid));
   localStorage.setItem('wt_day_bonus', '[]');
   localStorage.setItem('wt_coins', '130');
@@ -57,6 +57,10 @@
     var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
     var byId = function (id) { return d.getElementById(id); };
     await sleep(500);
+    var st = d.createElement('style');
+    st.textContent = 'html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    await sleep(80);
     if (view === 'top') {
       w.scrollTo(0, 0);
       await sleep(200);
@@ -71,6 +75,12 @@
       var tb2 = q('.toolbar');
       w.scrollTo(0, w.scrollY + tb2.getBoundingClientRect().top - 8);
       await sleep(260);
+    } else if (view === 'all') {
+      q('.day-chip[data-day="all"]').click();
+      await sleep(450);
+      var wl = byId('wordList');
+      w.scrollTo(0, w.scrollY + wl.getBoundingClientRect().top - 60);
+      await sleep(300);
     } else if (view === 'hide') {
       byId('toggleHideMeaning').click();
       await sleep(320);
