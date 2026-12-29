@@ -300,68 +300,37 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.check-buddy-wrap {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  border: 2px solid var(--line);
-  padding: 2px;
+.check-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 2.5px solid #7A5638;
+  background: rgba(255, 255, 255, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  transition: transform 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
-}
-
-.check-buddy-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 8px;
-  opacity: 0.48;
-  filter: grayscale(0.45);
-  transition: opacity 160ms ease-out, filter 160ms ease-out, transform 160ms ease-out;
-}
-
-.word-item.done .check-buddy-wrap {
-  border-color: var(--green);
-  box-shadow: 0 2px 8px rgba(30, 122, 74, 0.24);
-  transform: scale(1.06);
-}
-
-.word-item.done .check-buddy-wrap img {
-  opacity: 1;
-  filter: none;
-}
-
-.done-badge-dot {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  background: var(--green);
   color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(122, 86, 56, 0.18);
+  transition: background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+}
+
+.check-box svg {
+  width: 18px;
+  height: 18px;
   opacity: 0;
-  transform: scale(0.5);
+  transform: scale(0.55);
   transition: opacity 160ms ease-out, transform 160ms ease-out;
 }
 
-.word-item.done .done-badge-dot {
-  opacity: 1;
-  transform: scale(1);
+.word-item.done .check-box {
+  background: #9E744E;
+  border-color: #7A5638;
+  transform: scale(1.05);
 }
 
-.done-badge-dot svg {
-  width: 10px;
-  height: 10px;
+.word-item.done .check-box svg {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .section-label {
@@ -648,26 +617,87 @@ body {
   color: var(--on-key);
 }
 
-/* Word Cards */
+/* Word Cards — 먼작귀 떡메모지 (v16) */
 .word-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 28px;
+}
+
+.word-list > .word-item:first-child {
+  margin-top: 22px;
 }
 
 .word-item {
-  background: var(--card);
-  border-radius: var(--radius-card);
-  padding: 15px 16px;
+  position: relative;
+  background: #FFF8EC;
+  border: 1.5px solid #EBDCC3;
+  border-radius: 18px;
+  padding: 34px 14px 16px 14px;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  box-shadow: var(--shadow);
+  gap: 6px;
+  color: #2B241E;
+  box-shadow: 0 4px 0 #E7D9C0, 0 6px 14px rgba(80, 60, 30, 0.05);
   transition: opacity 160ms ease-out, transform 140ms ease-out;
 }
 
-.word-item.done {
-  background: var(--green-soft);
+.word-item.memo-0 {
+  background: #FFF8EC;
+  border-color: #EBDCC3;
+  box-shadow: 0 4px 0 #E7D9C0, 0 6px 14px rgba(80, 60, 30, 0.05);
+}
+
+.word-item.memo-1 {
+  background: #EAF4FF;
+  border-color: #C8DFEE;
+  box-shadow: 0 4px 0 #BCD6E8, 0 6px 14px rgba(60, 90, 120, 0.06);
+}
+
+.word-item.memo-2 {
+  background: #FFF0F3;
+  border-color: #F1CDD5;
+  box-shadow: 0 4px 0 #ECC2CC, 0 6px 14px rgba(120, 60, 70, 0.05);
+}
+
+.word-item.memo-3 {
+  background: #FFF7D6;
+  border-color: #EADCA0;
+  box-shadow: 0 4px 0 #E3D28E, 0 6px 14px rgba(110, 90, 20, 0.05);
+}
+
+/* 메모지 위로 빼꼼 고개 내민 투명 누끼 캐릭터 */
+.word-peek {
+  position: absolute;
+  top: -22px;
+  left: 14px;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 3px 3px rgba(70, 50, 30, 0.16));
+}
+
+/* 오른쪽 아래 깨알 점 6개 (2×3 도트) */
+.memo-dots {
+  position: absolute;
+  right: 9px;
+  bottom: 7px;
+  display: grid;
+  grid-template-columns: repeat(2, 3px);
+  grid-auto-rows: 3px;
+  gap: 2.5px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.memo-dots i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #8E7F6B;
 }
 
 .word-item.done .word-main {
@@ -965,11 +995,40 @@ body {
   font-weight: 700;
 }
 
+/* 떡메모지 카드 안쪽: 다크모드에서도 밝은 종이 위 글자색 고정 */
+.word-item .word-en { color: #2B241E; }
+.word-item .word-ipa { color: #7A6E63; }
+.word-item .word-meaning { color: #2F2822; }
+.word-item .word-num { color: #C83E34; background: #FDECEA; }
+.word-item .word-pos { color: #1E7A4A; background: #E3F3E8; }
+.word-item .play-badge {
+  margin-left: auto;
+  color: #3E342B;
+  background: #FFFFFF;
+  border: 1.5px solid #E2D6C5;
+  padding: 3px 11px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.08);
+  white-space: nowrap;
+}
+.word-item.playing .word-en { color: #1E7A4A; }
+.word-item.playing .play-badge { background: #1E7A4A; border-color: #1E7A4A; color: #FFFFFF; }
+.word-item .word-meaning.hidden { color: #6C625B; background: rgba(255, 255, 255, 0.62); }
+.word-item .word-extra { color: #B45309; background: #FEF3C7; }
+.word-item .word-extra-rest { color: #B45309; }
+.word-item .form-chip { background: #FEF3C7; color: #B45309; }
+.word-item .form-chip.playing { background: #B45309; color: #FFFFFF; border-color: #B45309; }
+.word-item .word-ex { background: rgba(255, 255, 255, 0.62); color: #6B6158; }
+.word-item .word-ex strong { color: #2B241E; }
+.word-item .ex-play-btn { background: #FFFFFF; color: #C83E34; border-color: #F3CFCB; }
+.word-item .ex-play-btn.speaking { background: #E04F44; border-color: #E04F44; color: #FFFFFF; }
+.word-item .word-ex-row.speaking { background: rgba(253, 236, 234, 0.92); border-color: rgba(224, 79, 68, 0.35); }
+.word-item .wrong-clear-chip { background: #FDECEA; color: #C83E34; }
+
 .check-btn {
   appearance: none;
   width: 44px;
   height: 44px;
-  margin: -2px -6px 0 0;
+  margin: -8px 0 0 -7px;
   border: 0;
   background: transparent;
   display: flex;
@@ -3892,7 +3951,7 @@ function renderList() {
   let html = '';
   let lastDay = null;
   let lastIdiomDay = null;
-  items.forEach(w => {
+  items.forEach((w, idx) => {
     if (currentDay === 'all' && w.day !== lastDay) {
       lastDay = w.day;
       html += `<div class="section-label"><img class="sec-buddy" src="${CHAR_IMG[DAY_BUDDY[w.day] || 'kani']}" alt="">Day ${w.day}</div>`;
@@ -3902,8 +3961,16 @@ function renderList() {
       html += `<div class="section-label"><img class="sec-buddy" src="${CHAR_IMG['kurimanju']}" alt="">Day ${w.day} · Idioms &amp; Phrases</div>`;
     }
     const done = isDone(w);
+    const memoTheme = idx % 4;
+    const peekChar = CHAR_IMG_CUTOUT[CHARS[(parseInt(w.id, 10) - 1) % CHARS.length]] || charForWord(w.id);
     html += `
-      <div class="word-item ${done ? 'done' : ''} ${playingId === w.id ? 'playing' : ''}" data-id="${w.id}">
+      <div class="word-item memo-${memoTheme} ${done ? 'done' : ''} ${playingId === w.id ? 'playing' : ''}" data-id="${w.id}">
+        <img class="word-peek" src="${peekChar}" alt="" aria-hidden="true">
+        <button class="check-btn" type="button" data-check="${w.id}" aria-label="외웠어요 체크" aria-pressed="${done ? 'true' : 'false'}">
+          <span class="check-box">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>
+          </span>
+        </button>
         <div class="word-col">
           <button class="word-main" type="button" data-play="${w.id}">
             <div class="word-head">
@@ -3928,12 +3995,7 @@ function renderList() {
           </button>` : ''}
           ${currentFilter === 'wrong' ? `<button class="chip wrong-clear-chip" type="button" data-clear-wrong="${w.id}">오답에서 지우기</button>` : ''}
         </div>
-        <button class="check-btn" type="button" data-check="${w.id}" aria-label="외웠어요 체크">
-          <span class="check-buddy-wrap">
-            <img src="${charForWord(w.id)}" alt="">
-            <span class="done-badge-dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg></span>
-          </span>
-        </button>
+        <span class="memo-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </div>
     `;
   });
