@@ -3672,6 +3672,7 @@ function renderList() {
 document.querySelectorAll('#dayRow .day-chip').forEach(btn => {
   btn.addEventListener('click', () => {
     stopAllGameTimers();
+    const prevDay = currentDay;
     currentDay = btn.dataset.day;
     fcIndex = 0;
     fcRevealed = false;
@@ -3682,6 +3683,7 @@ document.querySelectorAll('#dayRow .day-chip').forEach(btn => {
     showQuizView('setup');
     refreshGameSetups();
     scheduleAudioPreload(currentDay);
+    if (prevDay !== currentDay) playDayChime();
   });
 });
 
@@ -4191,6 +4193,55 @@ function playFanfare() {
   } catch (e) {}
 }
 
+// Day 전환 반짝 차임 (3번 마법 요정 - 글로켄슈필) · 은은하고 작게
+const DAY_CHIME_MASTER_GAIN = 0.08;
+let dayChimeCtx = null;
+function playDayChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!dayChimeCtx) dayChimeCtx = new Ctx();
+    const ctx = dayChimeCtx;
+    if (ctx.state === 'suspended' && ctx.resume) {
+      try { ctx.resume(); } catch (e) {}
+    }
+    const master = ctx.createGain();
+    master.gain.value = DAY_CHIME_MASTER_GAIN;
+    master.connect(ctx.destination);
+    const notes = [
+      { f: 784.0, t: 0.00 },   // G5
+      { f: 987.8, t: 0.06 },   // B5
+      { f: 1174.7, t: 0.12 },  // D6
+      { f: 1568.0, t: 0.18 },  // G6
+    ];
+    const harmonics = [
+      { mult: 1, amp: 1.0 },
+      { mult: 2, amp: 0.25 },
+      { mult: 3, amp: 0.10 },
+    ];
+    const now = ctx.currentTime + 0.01;
+    notes.forEach(n => {
+      const start = now + n.t;
+      const peakAt = start + 0.008;
+      const endAt = start + 0.55;
+      harmonics.forEach(h => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f * h.mult, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(h.amp, peakAt);
+        g.gain.exponentialRampToValueAtTime(h.amp * Math.exp(-6.0 * (endAt - peakAt)), endAt);
+        g.gain.exponentialRampToValueAtTime(0.0001, endAt + 0.03);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(endAt + 0.05);
+      });
+    });
+  } catch (e) {}
+}
+
 function showCelebration(label, count, opts) {
   const backdrop = document.getElementById('celebBackdrop');
   const layer = document.getElementById('celebConfetti');
@@ -4362,6 +4413,7 @@ function renderMap() {
 
 function goToDay(day) {
   stopAllGameTimers();
+  const prevDay = currentDay;
   currentDay = String(day);
   fcIndex = 0;
   fcRevealed = false;
@@ -4377,6 +4429,7 @@ function goToDay(day) {
   refreshGameSetups();
   scheduleAudioPreload(currentDay);
   switchTab('list');
+  if (prevDay !== currentDay) playDayChime();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err2) { window.scrollTo(0, 0); }
 }
 

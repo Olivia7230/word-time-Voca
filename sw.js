@@ -4,7 +4,7 @@
  *  - 한 번 열어 본 파일(오디오 포함)은 그때그때 캐시에 저장해 두었다가,
  *    인터넷이 없거나 느릴 때 캐시에서 바로 꺼내 씁니다.
  */
-const CACHE_NAME = 'wordtime-v9';
+const CACHE_NAME = 'wordtime-v10';
 const CORE_FILES = [
   './',
   'index.html',
