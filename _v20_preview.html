@@ -29,9 +29,9 @@
     });
   } catch (e) {}
   // 실제 사용자 저장값과 같은 상태: Day 1 20단어 모두 완료
-  for (var d1 = 1; d1 <= 20; d1++) localStorage.setItem('vocab_d1_' + pad(d1), '1');
+  for (var d1 = 1; d1 <= 20; d1++) localStorage.setItem('vocab_d1_' + ('00' + d1).slice(-3), '1');
   localStorage.setItem('wt_day_bonus', '["1"]');
-  localStorage.setItem('wt_done_paid', JSON.stringify(Array.from({ length: 20 }, function (_, i) { return pad(i + 1); })));
+  localStorage.setItem('wt_done_paid', JSON.stringify(Array.from({ length: 20 }, function (_, i) { return ('00' + (i + 1)).slice(-3); })));
   localStorage.setItem('wt_streak', JSON.stringify({ last: todayStr(), count: 1, best: 1 }));
   localStorage.setItem('wt_coins', '20');
   localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa']));
