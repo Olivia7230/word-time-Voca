@@ -2327,6 +2327,117 @@ body {
   .switch-item.active .sw-label,
   .switch-item.active .sw-ico { color: #9FE4BA; }
 }
+
+/* ===== v13 미리보기: 5초 퀴즈 준비 화면 A안 통일 ===== */
+#quizSetup { gap: 14px; }
+#quizSetup .quiz-setup-head { padding: 8px 14px 8px 8px; gap: 10px; align-items: center; }
+#quizSetupBuddy {
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(40, 70, 40, 0.18));
+  flex-shrink: 0;
+}
+#quizSetup .quiz-setup-text { font-size: 15px; }
+#quizSetup .quiz-setup-sub { margin-top: 2px; }
+#quizSetup .quiz-settings { gap: 8px; }
+.qs-row { display: flex; align-items: center; gap: 10px; }
+.qs-label {
+  flex: 0 0 32px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--quiet);
+  letter-spacing: -0.2px;
+}
+.qs-seg {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  background: #E7F1E2;
+  border: 1.5px solid #CBE0C3;
+  border-radius: 14px;
+}
+.qs-opt {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #4F6B57;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  min-height: 36px;
+  padding: 0 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+  transition: background 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out, transform 120ms ease-out;
+}
+.qs-opt:active { transform: scale(0.97); }
+.qs-opt.active {
+  background: #FFFFFF;
+  color: #245836;
+  box-shadow: 0 1px 3px rgba(40, 80, 50, 0.16);
+}
+.qs-switch-bar .switch-item { padding: 0 9px; gap: 5px; font-size: 11.5px; }
+.qs-switch-bar .sw-ico { width: 15px; height: 15px; }
+.qs-switch-bar .sw-track { width: 34px; height: 20px; }
+.qs-switch-bar .sw-knob { width: 15px; height: 15px; left: 2.5px; top: 2.5px; }
+.qs-switch-bar .switch-item.active .sw-knob { transform: translateX(14px); }
+.qs-start {
+  background: linear-gradient(135deg, #F27D76 0%, #E86464 100%);
+  color: #FFFFFF;
+  border-radius: 18px;
+  min-height: 54px;
+  font-size: 17px;
+  letter-spacing: 0.2px;
+  box-shadow: 0 8px 18px rgba(232, 100, 100, 0.28);
+}
+.qs-start:active { transform: scale(0.98); }
+.quiz-cheer-strip.qs-cheer {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0;
+  justify-items: center;
+  align-items: end;
+  padding: 0 2px;
+  flex-wrap: nowrap;
+}
+.qs-cheer img {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(30, 56, 28, 0.14));
+  margin: 0 -1.5px;
+}
+/* 맨 아래 '새 단어장 사진…' 배너 양쪽도 투명 누끼 */
+.footer-link .mini-buddy {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 2px rgba(30, 56, 28, 0.14));
+}
+@media (prefers-color-scheme: dark) {
+  .qs-seg { background: rgba(108, 196, 106, 0.12); border-color: rgba(108, 196, 106, 0.28); }
+  .qs-opt { color: var(--quiet); }
+  .qs-opt.active { background: #2E2A26; color: #9FE4BA; box-shadow: none; }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2495,47 +2606,53 @@ body {
     <div class="gview active" id="gview-quiz">
     <div class="quiz-box" id="quizSetup">
       <div class="quiz-setup-head">
-        <img class="word-buddy" style="width:52px;height:52px;" src="data:image/jpeg;base64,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" alt="">
+        <img class="word-buddy" id="quizSetupBuddy" src="" alt="카니">
         <div>
           <div class="quiz-setup-text">5초 퀴즈 준비됐나요?</div>
           <div class="quiz-setup-sub">단어가 잠깐 보였다 사라지면 뜻을 골라 봐요!</div>
         </div>
       </div>
       <div class="quiz-settings">
-        <div class="setting-row">
-          <div class="setting-label">진행 방식</div>
-          <div class="setting-chips" id="quizModeChips">
-            <button class="chip active" data-mode="flash-quiz">5초 보고 퀴즈 풀기</button>
-            <button class="chip" data-mode="auto-flash">5초 자동 넘김</button>
+        <div class="qs-row">
+          <span class="qs-label">진행</span>
+          <div class="qs-seg" id="quizModeChips">
+            <button class="qs-opt active" type="button" data-mode="flash-quiz">퀴즈 풀기</button>
+            <button class="qs-opt" type="button" data-mode="auto-flash">자동 넘김</button>
           </div>
         </div>
-        <div class="setting-row">
-          <div class="setting-label">단어 범위</div>
-          <div class="setting-chips" id="quizScopeChips">
-            <button class="chip active" data-scope="all">선택한 Day 전체</button>
-            <button class="chip" data-scope="todo">안 외운 것만</button>
+        <div class="qs-row">
+          <span class="qs-label">범위</span>
+          <div class="qs-seg" id="quizScopeChips">
+            <button class="qs-opt active" type="button" data-scope="all">Day 전체</button>
+            <button class="qs-opt" type="button" data-scope="todo">안 외운 것</button>
           </div>
         </div>
-        <div class="setting-row">
-          <div class="setting-label">보여주는 시간</div>
-          <div class="setting-chips" id="quizSpeedChips">
-            <button class="chip" data-sec="2">2초</button>
-            <button class="chip" data-sec="3">3초</button>
-            <button class="chip active" data-sec="5">5초</button>
+        <div class="qs-row">
+          <span class="qs-label">시간</span>
+          <div class="qs-seg" id="quizSpeedChips">
+            <button class="qs-opt" type="button" data-sec="2">2초</button>
+            <button class="qs-opt" type="button" data-sec="3">3초</button>
+            <button class="qs-opt active" type="button" data-sec="5">5초</button>
           </div>
         </div>
-        <div class="setting-row">
-          <div class="setting-label">옵션</div>
-          <div class="setting-chips">
-            <button class="chip active" id="optSound">발음 자동 재생</button>
-            <button class="chip active" id="optShuffle">순서 섞기</button>
-          </div>
+        <div class="switch-bar qs-switch-bar">
+          <button class="switch-item active" id="optSound" type="button" role="switch" aria-checked="true">
+            <svg class="sw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+            <span class="sw-label">발음 자동 재생</span>
+            <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+          </button>
+          <span class="sw-divider" aria-hidden="true"></span>
+          <button class="switch-item active" id="optShuffle" type="button" role="switch" aria-checked="true">
+            <svg class="sw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3.2c1.5 0 2.6.7 3.5 2l4.1 5.6c.9 1.3 2 2 3.5 2h2.7"/><path d="M17.6 14.6l2.9 2.5-2.9 2.5"/><path d="M3.5 16.5h3.2c1.1 0 2-.4 2.8-1.2"/><path d="M13.9 8.7c.8-1 1.9-1.7 3.4-1.7h3.2"/><path d="M17.6 4.5l2.9 2.5-2.9 2.5"/></svg>
+            <span class="sw-label">순서 섞기</span>
+            <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+          </button>
         </div>
       </div>
-      <button class="btn primary wide" id="startQuizBtn">
+      <button class="btn primary wide qs-start" id="startQuizBtn">
         5초 퀴즈 시작!
       </button>
-      <div class="quiz-cheer-strip" id="quizSetupCheer"></div>
+      <div class="quiz-cheer-strip qs-cheer" id="quizSetupCheer"></div>
     </div>
 
     <div class="quiz-box" id="quizRun" style="display:none;">
@@ -4054,35 +4171,37 @@ function shuffle(arr) {
   return copy;
 }
 
-document.querySelectorAll('#quizModeChips .chip').forEach(c => {
+document.querySelectorAll('#quizModeChips .qs-opt').forEach(c => {
   c.addEventListener('click', () => {
     quizMode = c.dataset.mode;
-    document.querySelectorAll('#quizModeChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('#quizModeChips .qs-opt').forEach(x => x.classList.toggle('active', x === c));
   });
 });
 
-document.querySelectorAll('#quizScopeChips .chip').forEach(c => {
+document.querySelectorAll('#quizScopeChips .qs-opt').forEach(c => {
   c.addEventListener('click', () => {
     quizScope = c.dataset.scope;
-    document.querySelectorAll('#quizScopeChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('#quizScopeChips .qs-opt').forEach(x => x.classList.toggle('active', x === c));
   });
 });
 
-document.querySelectorAll('#quizSpeedChips .chip').forEach(c => {
+document.querySelectorAll('#quizSpeedChips .qs-opt').forEach(c => {
   c.addEventListener('click', () => {
     quizSec = Number(c.dataset.sec);
-    document.querySelectorAll('#quizSpeedChips .chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('#quizSpeedChips .qs-opt').forEach(x => x.classList.toggle('active', x === c));
   });
 });
 
 document.getElementById('optSound').addEventListener('click', (e) => {
   quizSound = !quizSound;
   e.currentTarget.classList.toggle('active', quizSound);
+  e.currentTarget.setAttribute('aria-checked', quizSound ? 'true' : 'false');
 });
 
 document.getElementById('optShuffle').addEventListener('click', (e) => {
   quizShuffle = !quizShuffle;
   e.currentTarget.classList.toggle('active', quizShuffle);
+  e.currentTarget.setAttribute('aria-checked', quizShuffle ? 'true' : 'false');
 });
 
 function showQuizView(view) {
@@ -4324,16 +4443,18 @@ function populateBuddyDecor() {
   }
   const setupCheer = document.getElementById('quizSetupCheer');
   if (setupCheer) {
-    setupCheer.innerHTML = CHARS.map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
+    setupCheer.innerHTML = CHARS.map(k => `<img src="${CHAR_IMG_CUTOUT[k] || CHAR_IMG[k]}" alt="">`).join('');
   }
   const runCheer = document.getElementById('quizRunCheer');
   if (runCheer) {
     runCheer.innerHTML = shuffle(CHARS).slice(0, 5).map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
   }
+  const qsBuddy = document.getElementById('quizSetupBuddy');
+  if (qsBuddy) qsBuddy.src = CHAR_IMG_CUTOUT['kani'] || CHAR_IMG['kani'];
   const fL = document.getElementById('footerBuddyL');
   const fR = document.getElementById('footerBuddyR');
-  if (fL) fL.src = CHAR_IMG['chiikawa'];
-  if (fR) fR.src = CHAR_IMG['usagi'];
+  if (fL) fL.src = CHAR_IMG_CUTOUT['chiikawa'] || CHAR_IMG['chiikawa'];
+  if (fR) fR.src = CHAR_IMG_CUTOUT['usagi'] || CHAR_IMG['usagi'];
   // Map decor (transparent PNG cutouts - no white boxes!)
   const mapSumBuddy = document.getElementById('mapSummaryBuddy');
   if (mapSumBuddy) mapSumBuddy.src = CHAR_IMG_CUTOUT['chiikawa'];
