@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v19 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('p390');
+  var app = p.get('app') || './index.html';
+  if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = app + '?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    await sleep(700);
+    var st = d.createElement('style');
+    st.textContent = 'html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    await sleep(100);
+    var tabc = q('.tab-btn[data-tab="card"]');
+    tabc.click();
+    await sleep(600);
+    w.scrollTo(0, 0);
+    await sleep(300);
+    var row = q('.fc-study-row');
+    var hint = byId('fcHint');
+    var stage = byId('flashcardStage');
+    var cs = w.getComputedStyle(row);
+    var r = function (el) { var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), Math.round(b.height)]; };
+    var report = {
+      view: 'cardtab',
+      scrollWidth: d.documentElement.scrollWidth,
+      rowCSS: { gap: cs.gap, marginTop: cs.marginTop, marginBottom: cs.marginBottom, alignItems: cs.alignItems },
+      imgs: row ? qa('.fc-study-row img').map(function (im) { var b = im.getBoundingClientRect(); return { ok: im.complete && im.naturalWidth > 0, w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), bottom: Math.round(b.bottom) }; }) : null,
+      imgCSS: row ? qa('.fc-study-row img').map(function (im) { var s = w.getComputedStyle(im); return { height: s.height, width: s.width }; }) : null,
+      hintRect: hint ? r(hint) : null,
+      rowRect: row ? r(row) : null,
+      stageRect: stage ? r(stage) : null,
+      gapHintToImg: (row && hint) ? Math.round(row.querySelector('img').getBoundingClientRect().top - hint.getBoundingClientRect().bottom) : null,
+      gapImgToCardBottom: (row && stage) ? Math.round(stage.getBoundingClientRect().bottom - row.querySelector('img').getBoundingClientRect().bottom) : null,
+      errs: window.__errs
+    };
+    window.__report = report;
+    document.documentElement.dataset.ready = 'cardtab';
+  }
+})();
+</script>
+</body>
+</html>
