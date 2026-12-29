@@ -74,6 +74,7 @@
       hit.click();
       await sleep(260);
       w.eval('(function(){for(var i=0;i<60;i++){var el=document.getElementById("cheerPopChar");if(el&&' + JSON.stringify(NEW10) + '.indexOf(el.alt)!==-1)return el.alt;showCheerPop();}return document.getElementById("cheerPopChar").alt;})()');
+      w.eval('(function(){ if (phaseTimer) { clearTimeout(phaseTimer); phaseTimer = null; } })()');
       await sleep(620);
     } else if (view === 'review') {
       q('.tab-btn[data-tab="quiz"]').click();
@@ -88,6 +89,7 @@
       rhit.click();
       await sleep(220);
       w.eval('(function(){for(var i=0;i<60;i++){var el=document.getElementById("reviewCheerChar");if(el&&' + JSON.stringify(NEW10) + '.indexOf(el.alt)!==-1)return el.alt;showCheerPop("reviewCheerPop","reviewCheerChar","reviewCheerBubble");}return document.getElementById("reviewCheerChar").alt;})()');
+      w.eval('(function(){ if (wtReview.nextTimer) { clearTimeout(wtReview.nextTimer); wtReview.nextTimer = null; } })()');
       await sleep(520);
     } else if (view === 'list9') {
       w.eval('goToDay(9)');
