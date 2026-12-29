@@ -1838,14 +1838,357 @@ body {
 .map-lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #E0D4BF; background: #F5EFE3; }
 .map-lg--done { border-color: #35A066; background: #A8E7C0; }
 .map-lg--doing { border-color: #F0A32E; background: #FFE6A6; }
+/* ===== v9: 스트릭·코인 배지 · 오답 · 게임 · 스티커 도감 ===== */
+.hero-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+}
+.hero-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  color: #1F301D;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(60, 100, 60, 0.14);
+  white-space: nowrap;
+}
+.hero-pill b {
+  font-family: Jua, Pretendard, sans-serif;
+  font-weight: 400;
+  font-size: 13.5px;
+}
+.hero-pill.bump { animation: pillBump 480ms cubic-bezier(0.22, 1.5, 0.36, 1); }
+.hero-pill--coin { color: #8A5200; }
+.coin-float {
+  position: absolute;
+  right: 0;
+  top: -15px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1E7A4A;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+}
+.coin-float.show { animation: coinFloat 900ms ease-out; }
+@keyframes coinFloat {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  25% { opacity: 1; transform: translateY(0) scale(1.06); }
+  100% { opacity: 0; transform: translateY(-10px) scale(1); }
+}
+@keyframes pillBump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+#filterChips .chip[data-filter="wrong"].has-wrong { color: var(--coral-dark); }
+#filterChips .chip[data-filter="wrong"].active { background: var(--coral); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  #filterChips .chip[data-filter="wrong"].has-wrong { color: var(--coral); }
+}
+.wrong-clear-chip {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  background: var(--coral-soft);
+  color: var(--coral-dark);
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  .wrong-clear-chip { color: var(--coral); }
+}
+
+/* 퀴즈·게임 모드 전환 */
+.game-modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  background: var(--card);
+  padding: 5px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.game-mode {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 0 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.game-mode:active { transform: scale(0.95); }
+.game-mode.active { background: var(--green-soft); color: var(--green); }
+@media (max-width: 359px) {
+  .game-mode { font-size: 12px; }
+}
+.gview { display: none; flex-direction: column; gap: 12px; }
+.gview.active { display: flex; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* 짝 맞추기 */
+.match-timer { font-family: Jua, Pretendard, sans-serif; font-size: 17px; color: var(--green); }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.match-card {
+  position: relative;
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+  word-break: break-word;
+  transition: transform 120ms ease-out, background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, opacity 160ms ease-out;
+}
+.match-card--en { font-family: Jua, Pretendard, sans-serif; font-size: 18px; font-weight: 400; color: var(--coral-dark); }
+@media (prefers-color-scheme: dark) {
+  .match-card--en { color: var(--coral); }
+}
+.match-card:active { transform: scale(0.96); }
+.match-card.selected { border-color: var(--coral); background: var(--coral-soft); box-shadow: 0 0 0 2px rgba(224, 79, 68, 0.25); transform: scale(0.97); }
+.match-card.matched { background: var(--green-soft); border-color: var(--green); color: var(--green); opacity: 0.72; pointer-events: none; }
+.match-card.matched::after { content: '✓'; position: absolute; top: 4px; right: 6px; font-size: 12px; font-weight: 800; color: var(--green); }
+.match-card.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); animation: matchShake 420ms ease-in-out; }
+@keyframes matchShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* 예문 빈칸 */
+.blank-info {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 9px 12px;
+  text-align: center;
+  line-height: 1.4;
+}
+.blank-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 11px;
+  padding: 12px 4px;
+  min-height: 170px;
+}
+.blank-sentence {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 100%;
+}
+.blank-gap {
+  display: inline-block;
+  color: var(--coral-dark);
+  background: var(--coral-soft);
+  border-bottom: 2.5px solid var(--coral);
+  border-radius: 6px 6px 2px 2px;
+  padding: 0 8px;
+  letter-spacing: 1px;
+}
+@media (prefers-color-scheme: dark) {
+  .blank-gap { color: var(--coral); }
+}
+.blank-ko { font-size: 13.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+.blank-play-btn { min-height: 40px; padding: 0 13px; }
+.blank-choice { font-family: Jua, Pretendard, sans-serif; font-size: 19px; text-align: center; }
+
+/* 1분 복습 */
+.review-summary { display: flex; flex-direction: column; gap: 8px; }
+.review-pool-label { font-size: 13px; font-weight: 800; color: var(--quiet); }
+.review-pool { display: flex; flex-wrap: wrap; gap: 6px; }
+.review-pool-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--fill);
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.review-pool-chip b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 14px; color: var(--coral-dark); }
+@media (prefers-color-scheme: dark) {
+  .review-pool-chip b { color: var(--coral); }
+}
+.review-pool-more { font-size: 12.5px; font-weight: 800; color: var(--quiet); padding: 5px 4px; }
+.review-empty { background: var(--green-soft); border-radius: 16px; padding: 14px 12px; text-align: center; }
+.review-empty-title { font-family: Jua, Pretendard, sans-serif; font-size: 19px; color: var(--green); line-height: 1.3; }
+.review-empty-sub { font-size: 12.5px; font-weight: 600; color: var(--quiet); margin-top: 5px; line-height: 1.4; }
+.review-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 9px;
+  padding: 8px 0 2px;
+  min-height: 150px;
+}
+.review-word { font-family: Jua, Pretendard, sans-serif; font-size: 42px; line-height: 1.1; color: var(--text); }
+
+/* 스티커 도감 */
+.sticker-section {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 15px 14px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sticker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sticker-head-text { min-width: 0; }
+.sticker-title { font-family: Jua, Pretendard, sans-serif; font-size: 19px; color: var(--text); line-height: 1.2; }
+.sticker-sub { font-size: 12px; font-weight: 600; color: var(--quiet); margin-top: 3px; line-height: 1.35; }
+.sticker-wallet {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--amber-soft);
+  color: #8A5200;
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.sticker-wallet b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 16px; }
+@media (prefers-color-scheme: dark) {
+  .sticker-wallet { color: var(--amber); }
+}
+.sticker-progress-track { height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.sticker-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #58C98A, #F5C84B); transition: width 300ms ease-out; }
+.sticker-progress-note { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.sticker-toast {
+  display: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green);
+  background: var(--green-soft);
+  border-radius: 12px;
+  padding: 9px 11px;
+  text-align: center;
+  line-height: 1.4;
+}
+.sticker-toast.show { display: block; animation: toastPop 260ms ease-out; }
+.sticker-toast.warn { color: var(--coral-dark); background: var(--coral-soft); }
+@keyframes toastPop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sticker-card {
+  position: relative;
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 7px 3px 8px;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 120ms ease-out, border-color 140ms ease-out, background 140ms ease-out;
+}
+.sticker-card:active { transform: scale(0.95); }
+.sticker-img-wrap { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.sticker-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sticker-card.locked .sticker-img-wrap img { filter: brightness(0) opacity(0.22); }
+@media (prefers-color-scheme: dark) {
+  .sticker-card.locked .sticker-img-wrap img { filter: brightness(0) invert(1) opacity(0.28); }
+}
+.sticker-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+.sticker-lock svg { width: 11px; height: 11px; }
+.sticker-name { font-size: 11.5px; font-weight: 800; color: var(--quiet); line-height: 1.1; }
+.sticker-cost { font-size: 11px; font-weight: 800; color: var(--amber); line-height: 1.1; white-space: nowrap; }
+.sticker-card.unlocked { background: var(--green-soft); border-color: var(--green); cursor: default; }
+.sticker-card.unlocked .sticker-name { color: var(--green); }
+.sticker-card.unlocked .sticker-cost { color: var(--green); }
+.sticker-sparkle { position: absolute; right: -5px; top: -6px; font-size: 13px; animation: sparkleTwinkle 1.6s ease-in-out infinite; }
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.9) rotate(-8deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+}
+.sticker-card.ready { border-color: var(--amber); background: var(--amber-soft); animation: readyPulse 1.5s ease-in-out infinite; }
+.sticker-card.ready .sticker-cost { color: #8A5200; }
+@keyframes readyPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22); }
+}
+.sticker-card.nope { animation: matchShake 380ms ease-in-out; }
+.sticker-card.sticker--new { animation: stickerPop 720ms cubic-bezier(0.22, 1.6, 0.36, 1); }
+@keyframes stickerPop {
+  0% { transform: scale(0.6) rotate(-8deg); }
+  55% { transform: scale(1.18) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WORD TIME">
-<link rel="apple-touch-icon" href="icon-192.png?v=momonga">
-<link rel="icon" type="image/png" href="icon-192.png?v=momonga">
+<link rel="apple-touch-icon" href="icon-192.png?v=rakko">
+<link rel="icon" type="image/png" href="icon-192.png?v=rakko">
 </head>
 <body>
 
@@ -1856,6 +2199,10 @@ body {
         <span class="hero-badge">LEVEL 1 · VOCA</span>
         <h1 class="hero-title" id="heroTitle">WORD TIME<span class="hero-dot">·</span>Day 1</h1>
         <p class="hero-sub">단어를 누르면 발음이 나와요<br>마지막엔 5초 퀴즈!</p>
+        <div class="hero-pills">
+          <span class="hero-pill" id="streakPill" title="연속 학습일">🔥 <b id="streakCount">0</b>일</span>
+          <span class="hero-pill hero-pill--coin" id="coinPill" title="내 코인">🪙 <b id="coinCount">0</b><span class="coin-float" id="coinFloat" aria-hidden="true"></span></span>
+        </div>
       </div>
       <div class="hero-stat">
         <img class="hero-buddy" id="heroBuddy" src="data:image/jpeg;base64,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" alt="">
@@ -1914,7 +2261,7 @@ body {
       카드
     </button>
     <button class="tab-btn" data-tab="quiz" role="tab">
-      5초 퀴즈
+      퀴즈·게임
     </button>
     <button class="tab-btn" data-tab="map" role="tab">
       <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="18" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="6" r="2.1"/></svg>
@@ -1929,6 +2276,7 @@ body {
         <button class="chip active" data-filter="all">전체</button>
         <button class="chip" data-filter="todo">아직 안 외움</button>
         <button class="chip" data-filter="done">외웠어요</button>
+        <button class="chip" data-filter="wrong">오답 <span id="wrongCount">0</span></button>
       </div>
       <div class="chip-row">
         <button class="chip" id="toggleHideMeaning">
@@ -1981,6 +2329,14 @@ body {
 
   <!-- 3-SEC QUIZ PANEL -->
   <section class="panel" id="panel-quiz">
+    <div class="game-modes" id="gameModeChips" role="tablist" aria-label="퀴즈와 게임 모드">
+      <button class="game-mode active" type="button" data-gmode="quiz">5초 퀴즈</button>
+      <button class="game-mode" type="button" data-gmode="match">짝 맞추기</button>
+      <button class="game-mode" type="button" data-gmode="blank">예문 빈칸</button>
+      <button class="game-mode" type="button" data-gmode="review">1분 복습</button>
+    </div>
+
+    <div class="gview active" id="gview-quiz">
     <div class="quiz-box" id="quizSetup">
       <div class="quiz-setup-head">
         <img class="word-buddy" style="width:52px;height:52px;" src="data:image/jpeg;base64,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" alt="">
@@ -2066,6 +2422,114 @@ body {
         처음부터 다시
       </button>
     </div>
+    </div>
+
+    <!-- 짝 맞추기 -->
+    <div class="gview" id="gview-match">
+      <div class="quiz-box" id="matchSetup">
+        <div class="quiz-setup-head">
+          <img class="word-buddy" id="matchSetupBuddy" style="width:52px;height:52px;" src="" alt="">
+          <div>
+            <div class="quiz-setup-text">스피드 짝 맞추기</div>
+            <div class="quiz-setup-sub" id="matchSetupSub">영어 단어와 뜻을 짝지어 6쌍을 모두 맞혀 봐요!</div>
+          </div>
+        </div>
+        <button class="btn primary wide" id="matchStartBtn" type="button">짝 맞추기 시작!</button>
+      </div>
+      <div class="quiz-box" id="matchRun" style="display:none;">
+        <div class="quiz-meta">
+          <span id="matchPairsLeft">남은 짝 6</span>
+          <span class="match-timer" id="matchTimer">⏱ 0:00.0</span>
+          <button class="chip" id="matchStopBtn" type="button" style="min-height:36px; padding:0 12px; box-shadow:none; background:var(--fill);">그만</button>
+        </div>
+        <div class="match-grid" id="matchGrid"></div>
+        <div class="quiz-cheer-strip" id="matchCheer"></div>
+      </div>
+    </div>
+
+    <!-- 예문 빈칸 -->
+    <div class="gview" id="gview-blank">
+      <div class="quiz-box" id="blankSetup">
+        <div class="quiz-setup-head">
+          <img class="word-buddy" id="blankSetupBuddy" style="width:52px;height:52px;" src="" alt="">
+          <div>
+            <div class="quiz-setup-text">예문 빈칸 퀴즈</div>
+            <div class="quiz-setup-sub" id="blankSetupSub">예문에서 빠진 단어를 4개 중에서 골라 봐요!</div>
+          </div>
+        </div>
+        <div class="blank-info" id="blankInfo"></div>
+        <button class="btn primary wide" id="blankStartBtn" type="button">빈칸 퀴즈 시작!</button>
+      </div>
+      <div class="quiz-box" id="blankRun" style="display:none;">
+        <div class="quiz-meta">
+          <span id="blankProgress">1 / 20</span>
+          <span id="blankScoreLive">정답 0</span>
+          <button class="chip" id="blankStopBtn" type="button" style="min-height:36px; padding:0 12px; box-shadow:none; background:var(--fill);">그만</button>
+        </div>
+        <div class="blank-stage" id="blankStage">
+          <img class="quiz-buddy" id="blankBuddy" src="" alt="">
+          <div class="quiz-countdown">빈칸에 알맞은 단어는?</div>
+          <div class="blank-sentence" id="blankSentence"></div>
+          <div class="blank-ko" id="blankKo" style="display:none;"></div>
+          <button class="ex-play-btn blank-play-btn" type="button" id="blankPlayEx" data-play-ex="">예문 듣기</button>
+          <div class="quiz-cheer-pop" id="blankCheerPop" role="status" aria-live="polite">
+            <span class="cheer-pop-halo" aria-hidden="true"></span>
+            <img class="cheer-pop-char" id="blankCheerChar" src="" alt="">
+            <div class="cheer-pop-bubble" id="blankCheerBubble">Great!</div>
+          </div>
+        </div>
+        <div class="quiz-choices" id="blankChoices"></div>
+        <div id="blankFeedback" style="display:none; text-align:center; font-size:15px; font-weight:700;"></div>
+        <div class="quiz-cheer-strip" id="blankCheer"></div>
+      </div>
+      <div class="quiz-box" id="blankResult" style="display:none;">
+        <div class="res-buddy-row" id="blankResBuddy"></div>
+        <div class="result-score" id="blankResScore">18 / 20</div>
+        <div class="result-sub" id="blankResSub">예문 빈칸 완료!</div>
+        <div class="wrong-list" id="blankWrongList"></div>
+        <button class="btn primary wide" id="blankRetryWrongBtn" type="button" style="display:none;">틀린 단어만 다시 도전!</button>
+        <button class="btn fill wide" id="blankRestartBtn" type="button">처음부터 다시</button>
+      </div>
+    </div>
+
+    <!-- 1분 집중 복습 -->
+    <div class="gview" id="gview-review">
+      <div class="quiz-box" id="reviewSetup">
+        <div class="quiz-setup-head">
+          <img class="word-buddy" id="reviewSetupBuddy" style="width:52px;height:52px;" src="" alt="">
+          <div>
+            <div class="quiz-setup-text">1분 집중 복습</div>
+            <div class="quiz-setup-sub" id="reviewSetupSub">틀린 단어만 모아 1분 동안 집중해서 풀어 봐요!</div>
+          </div>
+        </div>
+        <div class="review-summary" id="reviewSummary"></div>
+        <button class="btn primary wide" id="reviewStartBtn" type="button">1분 복습 시작!</button>
+        <button class="btn fill wide" id="reviewPracticeBtn" type="button" style="display:none;">현재 Day 랜덤 연습하기</button>
+      </div>
+      <div class="quiz-box" id="reviewRun" style="display:none;">
+        <div class="quiz-meta">
+          <span id="reviewProgress">1 / 5</span>
+          <span class="match-timer" id="reviewTimer">⏱ 1:00</span>
+          <button class="chip" id="reviewStopBtn" type="button" style="min-height:36px; padding:0 12px; box-shadow:none; background:var(--fill);">그만</button>
+        </div>
+        <div class="timer-bar"><div class="timer-fill" id="reviewTimerFill"></div></div>
+        <div class="review-stage">
+          <img class="quiz-buddy" id="reviewBuddy" src="" alt="">
+          <div class="quiz-countdown" id="reviewPhase">이 단어의 뜻은?</div>
+          <div class="review-word" id="reviewWord">name</div>
+          <div class="quiz-ipa" id="reviewIpa"></div>
+        </div>
+        <div class="quiz-choices" id="reviewChoices"></div>
+        <div id="reviewFeedback" style="display:none; text-align:center; font-size:15px; font-weight:700;"></div>
+      </div>
+      <div class="quiz-box" id="reviewResult" style="display:none;">
+        <div class="res-buddy-row" id="reviewResBuddy"></div>
+        <div class="result-score" id="reviewResScore">4 / 5</div>
+        <div class="result-sub" id="reviewResSub">1분 집중 복습 완료!</div>
+        <button class="btn primary wide" id="reviewAgainBtn" type="button">한 번 더 복습</button>
+        <button class="btn fill wide" id="reviewBackBtn" type="button">복습 화면으로</button>
+      </div>
+    </div>
   </section>
 
   <!-- MAP PANEL (우사기 징검다리 지도) -->
@@ -2104,6 +2568,21 @@ body {
       <span><i class="map-lg map-lg--todo"></i>아직 시작 전</span>
       <span>돌을 누르면 그 Day로 이동!</span>
     </div>
+
+    <!-- 스티커 도감 (코인 모으기) -->
+    <div class="sticker-section" id="stickerSection">
+      <div class="sticker-head">
+        <div class="sticker-head-text">
+          <div class="sticker-title">🎁 스티커 도감</div>
+          <div class="sticker-sub">코인을 모아 치이카와 친구들을 한 명씩 모아 봐요!</div>
+        </div>
+        <span class="sticker-wallet" id="stickerWallet">🪙 <b id="stickerCoins">0</b></span>
+      </div>
+      <div class="sticker-progress-track"><div class="sticker-progress-fill" id="stickerProgressFill"></div></div>
+      <div class="sticker-progress-note" id="stickerProgressNote">0 / 8 친구를 모았어요</div>
+      <div class="sticker-toast" id="stickerToast" role="status" aria-live="polite"></div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </div>
   </section>
 
   <a class="footer-link" href="prompt:새 단어장 사진도 올려서 이어서 추가해 줄게">
@@ -2124,7 +2603,7 @@ body {
     </div>
     <div class="celeb-badge" id="celebBadge">DAY 1 CLEAR!</div>
     <h2 class="celeb-title" id="celebTitle">20 / 20 다 외웠어요!</h2>
-    <p class="celeb-sub">야하~ 정말 대단해요! 최고예요!</p>
+    <p class="celeb-sub" id="celebSub">야하~ 정말 대단해요! 최고예요!</p>
     <button class="celeb-btn" type="button" id="celebCloseBtn">신난다! 계속하기</button>
   </div>
 </div>
@@ -2834,6 +3313,12 @@ function toggleDone(id) {
     localStorage.removeItem(key);
   } else {
     localStorage.setItem(key, '1');
+    touchStreak();
+    if (wtDonePaid.indexOf(w.id) === -1) {
+      wtDonePaid.push(w.id);
+      wtWriteJSON(WT_KEYS.donePaid, wtDonePaid);
+      addCoins(1);
+    }
   }
   updateProgress();
   renderList();
@@ -2842,7 +3327,8 @@ function toggleDone(id) {
   const doneAfter = poolAfter.filter(isDone).length;
   if (poolAfter.length > 0 && doneBefore < poolAfter.length && doneAfter === poolAfter.length) {
     const label = currentDay === 'all' ? 'ALL CLEAR!' : 'DAY ' + currentDay + ' CLEAR!';
-    showCelebration(label, poolAfter.length);
+    const gotBonus = awardDayBonus(currentDay);
+    showCelebration(label, poolAfter.length, gotBonus ? { sub: '야하~ 정말 대단해요! +10 🪙 보너스!' } : undefined);
   }
 }
 
@@ -3079,12 +3565,18 @@ function renderList() {
   const items = dayWords.filter(w => {
     if (currentFilter === 'todo') return !isDone(w);
     if (currentFilter === 'done') return isDone(w);
+    if (currentFilter === 'wrong') return !!(wtWrongMap && wtWrongMap[w.id]);
     return true;
   });
 
   if (items.length === 0) {
     const eImgs = ['chiikawa', 'hachiware', 'usagi'].map(k => `<img class="fc-buddy" style="width:52px;height:52px;" src="${CHAR_IMG[k]}" alt="">`).join('');
-    list.innerHTML = `<div class="empty"><div class="empty-buddy-row">${eImgs}</div>${currentFilter === 'todo' ? '와! 모두 외웠어요. 이제 5초 퀴즈로 도전해 볼까요?' : '아직 외웠어요로 체크한 단어가 없어요.'}</div>`;
+    const emptyMsg = currentFilter === 'todo'
+      ? '와! 모두 외웠어요. 이제 5초 퀴즈로 도전해 볼까요?'
+      : currentFilter === 'wrong'
+        ? '틀린 단어가 없어요! 완벽해요 🎉'
+        : '아직 외웠어요로 체크한 단어가 없어요.';
+    list.innerHTML = `<div class="empty"><div class="empty-buddy-row">${eImgs}</div>${emptyMsg}</div>`;
     return;
   }
 
@@ -3125,6 +3617,7 @@ function renderList() {
               예문
             </span>
           </button>` : ''}
+          ${currentFilter === 'wrong' ? `<button class="chip wrong-clear-chip" type="button" data-clear-wrong="${w.id}">오답에서 지우기</button>` : ''}
         </div>
         <button class="check-btn" type="button" data-check="${w.id}" aria-label="외웠어요 체크">
           <span class="check-buddy-wrap">
@@ -3169,12 +3662,16 @@ function renderList() {
   list.querySelectorAll('[data-check]').forEach(btn => {
     btn.addEventListener('click', () => toggleDone(btn.dataset.check));
   });
+
+  list.querySelectorAll('[data-clear-wrong]').forEach(btn => {
+    btn.addEventListener('click', () => clearWrong(btn.dataset.clearWrong));
+  });
 }
 
 // Day Switcher
 document.querySelectorAll('#dayRow .day-chip').forEach(btn => {
   btn.addEventListener('click', () => {
-    stopQuizTimers();
+    stopAllGameTimers();
     currentDay = btn.dataset.day;
     fcIndex = 0;
     fcRevealed = false;
@@ -3183,6 +3680,7 @@ document.querySelectorAll('#dayRow .day-chip').forEach(btn => {
     renderList();
     renderFlashcard();
     showQuizView('setup');
+    refreshGameSetups();
     scheduleAudioPreload(currentDay);
   });
 });
@@ -3196,7 +3694,7 @@ function switchTab(tab) {
 }
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    stopQuizTimers();
+    stopAllGameTimers();
     switchTab(btn.dataset.tab);
   });
 });
@@ -3325,10 +3823,10 @@ function hideCheerPop() {
   if (pop) pop.classList.remove('show');
 }
 
-function showCheerPop() {
-  const pop = document.getElementById('quizCheerPop');
-  const img = document.getElementById('cheerPopChar');
-  const bubble = document.getElementById('cheerPopBubble');
+function showCheerPop(popId, imgId, bubbleId) {
+  const pop = document.getElementById(popId || 'quizCheerPop');
+  const img = document.getElementById(imgId || 'cheerPopChar');
+  const bubble = document.getElementById(bubbleId || 'cheerPopBubble');
   if (!pop || !img || !bubble) return;
 
   let charPool = CHARS.filter(k => k !== lastCheerChar);
@@ -3525,6 +4023,9 @@ function handleAnswer(btn, picked, target) {
   const ok = picked.id === target.id;
   if (ok) {
     quizScore++;
+    addCoins(2);
+    touchStreak();
+    markCorrect(target);
     btn.classList.add('correct');
     fbEl.style.color = 'var(--green)';
     fbEl.textContent = `정답이에요! ${target.word} = ${target.meaning}`;
@@ -3532,6 +4033,7 @@ function handleAnswer(btn, picked, target) {
     showCheerPop();
   } else {
     quizWrong.push(target);
+    recordWrong(target);
     btn.classList.add('wrong');
     choicesEl.querySelectorAll('button').forEach(b => {
       if (b.textContent === target.short) b.classList.add('correct');
@@ -3564,6 +4066,7 @@ if (quizStageEl) {
 
 function finishQuiz() {
   stopQuizTimers();
+  touchStreak();
   showQuizView('result');
   if (quizMode === 'auto-flash') {
     document.getElementById('resScore').textContent = `${quizQueue.length}개 완주!`;
@@ -3688,7 +4191,7 @@ function playFanfare() {
   } catch (e) {}
 }
 
-function showCelebration(label, count) {
+function showCelebration(label, count, opts) {
   const backdrop = document.getElementById('celebBackdrop');
   const layer = document.getElementById('celebConfetti');
   if (!backdrop || !layer) return;
@@ -3696,7 +4199,9 @@ function showCelebration(label, count) {
   document.getElementById('celebMain').src = CHAR_IMG['usagi'];
   document.getElementById('celebRight').src = CHAR_IMG['hachiware'];
   document.getElementById('celebBadge').textContent = label;
-  document.getElementById('celebTitle').textContent = count + ' / ' + count + ' 다 외웠어요!';
+  document.getElementById('celebTitle').textContent = (opts && opts.title) ? opts.title : (count + ' / ' + count + ' 다 외웠어요!');
+  const subEl = document.getElementById('celebSub');
+  if (subEl) subEl.textContent = (opts && opts.sub) ? opts.sub : '야하~ 정말 대단해요! 최고예요!';
 
   layer.innerHTML = '';
   const palette = ['#E8594E', '#FBBF24', '#43B87A', '#60A5FA', '#F472B6', '#A78BFA'];
@@ -3856,7 +4361,7 @@ function renderMap() {
 }
 
 function goToDay(day) {
-  stopQuizTimers();
+  stopAllGameTimers();
   currentDay = String(day);
   fcIndex = 0;
   fcRevealed = false;
@@ -3869,6 +4374,7 @@ function goToDay(day) {
   renderList();
   renderFlashcard();
   showQuizView('setup');
+  refreshGameSetups();
   scheduleAudioPreload(currentDay);
   switchTab('list');
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err2) { window.scrollTo(0, 0); }
@@ -3891,11 +4397,964 @@ window.addEventListener('resize', () => {
   }, 120);
 });
 
+
+// ===== v9: 스트릭·코인 배지 · 오답노트 · 짝 맞추기 · 예문 빈칸 · 1분 복습 · 스티커 도감 =====
+const WT_KEYS = {
+  streak: 'wt_streak',
+  coins: 'wt_coins',
+  wrong: 'wt_wrong_map',
+  stickers: 'wt_stickers',
+  dayBonus: 'wt_day_bonus',
+  donePaid: 'wt_done_paid'
+};
+
+function wtReadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw === '') return fallback;
+    return JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function wtWriteJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function wtPad2(n) { return (n < 10 ? '0' : '') + n; }
+function wtDateStr(d) { return d.getFullYear() + '-' + wtPad2(d.getMonth() + 1) + '-' + wtPad2(d.getDate()); }
+function wtTodayStr() { return wtDateStr(new Date()); }
+function wtYesterdayStr() {
+  const n = new Date();
+  return wtDateStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
+}
+function wtEscapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function wtEscapeRe(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// ---- 연속 학습일 (스트릭) ----
+let wtStreak = (function () {
+  const s = wtReadJSON(WT_KEYS.streak, null);
+  if (s && typeof s === 'object') {
+    return { last: typeof s.last === 'string' ? s.last : '', count: Number(s.count) || 0, best: Number(s.best) || 0 };
+  }
+  return { last: '', count: 0, best: 0 };
+})();
+
+function wtStreakDisplay() {
+  if (!wtStreak.last) return 0;
+  if (wtStreak.last === wtTodayStr() || wtStreak.last === wtYesterdayStr()) return wtStreak.count;
+  return 0;
+}
+
+function touchStreak() {
+  const t = wtTodayStr();
+  if (wtStreak.last === t) {
+    renderStreakAndCoins();
+    return;
+  }
+  wtStreak.count = wtStreak.last === wtYesterdayStr() ? (wtStreak.count || 0) + 1 : 1;
+  wtStreak.last = t;
+  wtStreak.best = Math.max(wtStreak.best || 0, wtStreak.count);
+  wtWriteJSON(WT_KEYS.streak, wtStreak);
+  renderStreakAndCoins(true);
+}
+
+// ---- 코인 ----
+let wtCoins = (function () {
+  const c = parseInt(localStorage.getItem(WT_KEYS.coins) || '0', 10);
+  return isFinite(c) && c > 0 ? c : 0;
+})();
+
+function wtSaveCoins() {
+  try { localStorage.setItem(WT_KEYS.coins, String(wtCoins)); } catch (e) {}
+}
+
+let wtCoinFloatTimer = null;
+function wtShowCoinFloat(text) {
+  const el = document.getElementById('coinFloat');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  if (wtCoinFloatTimer) clearTimeout(wtCoinFloatTimer);
+  wtCoinFloatTimer = setTimeout(() => el.classList.remove('show'), 950);
+}
+
+function addCoins(n) {
+  n = Number(n) || 0;
+  if (n <= 0) return;
+  wtCoins += n;
+  wtSaveCoins();
+  renderStreakAndCoins(false, true);
+  renderStickers();
+  wtShowCoinFloat('+' + n);
+}
+
+function spendCoins(n) {
+  n = Number(n) || 0;
+  if (n <= 0 || wtCoins < n) return false;
+  wtCoins -= n;
+  wtSaveCoins();
+  renderStreakAndCoins();
+  renderStickers();
+  return true;
+}
+
+function renderStreakAndCoins(streakBump, coinBump) {
+  const sc = document.getElementById('streakCount');
+  const cc = document.getElementById('coinCount');
+  const sp = document.getElementById('streakPill');
+  const cp = document.getElementById('coinPill');
+  if (sc) sc.textContent = wtStreakDisplay();
+  if (cc) cc.textContent = wtCoins;
+  const wc = document.getElementById('stickerCoins');
+  if (wc) wc.textContent = wtCoins;
+  if (sp && streakBump) {
+    sp.classList.remove('bump');
+    void sp.offsetWidth;
+    sp.classList.add('bump');
+  }
+  if (cp && coinBump) {
+    cp.classList.remove('bump');
+    void cp.offsetWidth;
+    cp.classList.add('bump');
+  }
+}
+
+// ---- 자동 오답노트 ----
+let wtWrongMap = (function () {
+  const m = wtReadJSON(WT_KEYS.wrong, {});
+  const out = {};
+  if (m && typeof m === 'object') {
+    Object.keys(m).forEach(k => {
+      const n = Number(m[k]);
+      if (n > 0) out[k] = n;
+    });
+  }
+  return out;
+})();
+
+function wtSaveWrong() { wtWriteJSON(WT_KEYS.wrong, wtWrongMap); }
+function wtWrongCount() { return Object.keys(wtWrongMap).length; }
+function wtWrongWords() {
+  return Object.keys(wtWrongMap).map(id => WORDS.find(w => w.id === id)).filter(Boolean);
+}
+
+function recordWrong(w) {
+  if (!w || !w.id) return;
+  wtWrongMap[w.id] = (Number(wtWrongMap[w.id]) || 0) + 1;
+  wtSaveWrong();
+  renderWrongChip();
+  if (currentFilter === 'wrong') renderList();
+}
+
+function markCorrect(w) {
+  if (!w || !w.id) return;
+  if (wtWrongMap[w.id]) {
+    delete wtWrongMap[w.id];
+    wtSaveWrong();
+    renderWrongChip();
+    if (currentFilter === 'wrong') renderList();
+  }
+}
+
+function clearWrong(id) {
+  if (!wtWrongMap[id]) return;
+  delete wtWrongMap[id];
+  wtSaveWrong();
+  renderWrongChip();
+  if (currentFilter === 'wrong') renderList();
+}
+
+function renderWrongChip() {
+  const el = document.getElementById('wrongCount');
+  if (el) el.textContent = wtWrongCount();
+  const chip = document.querySelector('#filterChips .chip[data-filter="wrong"]');
+  if (chip) chip.classList.toggle('has-wrong', wtWrongCount() > 0);
+}
+
+// ---- 외웠어요 최초 1회 코인 / Day 완주 보너스 (소급·중복 지급 없음) ----
+let wtDonePaid = (function () {
+  const raw = localStorage.getItem(WT_KEYS.donePaid);
+  if (raw !== null) {
+    const a = wtReadJSON(WT_KEYS.donePaid, []);
+    return Array.isArray(a) ? a.map(String) : [];
+  }
+  const seeded = [];
+  try {
+    WORDS.forEach(w => { if (localStorage.getItem(storageKey(w)) === '1') seeded.push(w.id); });
+  } catch (e) {}
+  try { localStorage.setItem(WT_KEYS.donePaid, JSON.stringify(seeded)); } catch (e) {}
+  return seeded;
+})();
+
+let wtDayBonus = (function () {
+  const raw = localStorage.getItem(WT_KEYS.dayBonus);
+  if (raw !== null) {
+    const a = wtReadJSON(WT_KEYS.dayBonus, []);
+    return Array.isArray(a) ? a.map(String) : [];
+  }
+  const seeded = [];
+  try {
+    for (let d = 1; d <= 30; d++) {
+      const ws = WORDS.filter(w => w.day === d);
+      if (ws.length && ws.every(w => localStorage.getItem(storageKey(w)) === '1')) seeded.push(String(d));
+    }
+    if (WORDS.length && WORDS.every(w => localStorage.getItem(storageKey(w)) === '1')) seeded.push('all');
+  } catch (e) {}
+  try { localStorage.setItem(WT_KEYS.dayBonus, JSON.stringify(seeded)); } catch (e) {}
+  return seeded;
+})();
+
+function awardDayBonus(dayKey) {
+  const k = String(dayKey);
+  if (wtDayBonus.indexOf(k) !== -1) return false;
+  wtDayBonus.push(k);
+  wtWriteJSON(WT_KEYS.dayBonus, wtDayBonus);
+  addCoins(10);
+  return true;
+}
+
+// ---- 현재 Day 단어풀 & 게임 준비 화면 ----
+function wtCurrentDayPool() {
+  const base = getDayWords();
+  return base.length ? base : WORDS;
+}
+
+const WT_GVIEWS = { quiz: 'gview-quiz', match: 'gview-match', blank: 'gview-blank', review: 'gview-review' };
+let wtGameMode = 'quiz';
+
+function refreshGameSetups() {
+  const dayLabel = currentDay === 'all' ? '전체' : ('Day ' + currentDay);
+  const pool = wtCurrentDayPool();
+  const pairCount = Math.min(6, pool.length);
+  const mSub = document.getElementById('matchSetupSub');
+  if (mSub) mSub.textContent = dayLabel + ' 단어 ' + pairCount + '쌍 · 영어와 뜻을 짝지어 봐요!';
+  const bInfo = document.getElementById('blankInfo');
+  if (bInfo) bInfo.textContent = dayLabel + ' 예문 ' + Math.min(20, pool.length) + '문제 · 빠진 단어를 4개 중에서 골라요!';
+  const dayBuddy = CHAR_IMG[DAY_BUDDY[currentDay] || 'chiikawa'];
+  const mBuddy = document.getElementById('matchSetupBuddy');
+  if (mBuddy) mBuddy.src = dayBuddy;
+  const bBuddy = document.getElementById('blankSetupBuddy');
+  if (bBuddy) bBuddy.src = CHAR_IMG[DAY_BUDDY[currentDay] || 'usagi'];
+  const rBuddy = document.getElementById('reviewSetupBuddy');
+  if (rBuddy) rBuddy.src = CHAR_IMG_CUTOUT['hachiware'] || CHAR_IMG['hachiware'];
+  const mc = document.getElementById('matchCheer');
+  if (mc && !mc.innerHTML) mc.innerHTML = ['chiikawa', 'hachiware', 'usagi'].map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
+  const bc = document.getElementById('blankCheer');
+  if (bc && !bc.innerHTML) bc.innerHTML = ['momonga', 'rakko', 'shisa', 'kani'].map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
+  renderReviewSetup();
+}
+
+function stopAllGameTimers() {
+  stopQuizTimers();
+  stopMatchTimer();
+  stopBlankTimer();
+  stopReviewTimer();
+}
+
+function switchGameMode(mode) {
+  stopAllGameTimers();
+  wtGameMode = mode;
+  document.querySelectorAll('#gameModeChips .game-mode').forEach(b => b.classList.toggle('active', b.dataset.gmode === mode));
+  Object.keys(WT_GVIEWS).forEach(k => {
+    const el = document.getElementById(WT_GVIEWS[k]);
+    if (el) el.classList.toggle('active', k === mode);
+  });
+  if (mode === 'quiz') showQuizView('setup');
+  if (mode === 'match') { wtMatchShow('setup'); }
+  if (mode === 'blank') { showBlankView('setup'); }
+  if (mode === 'review') { showReviewView('setup'); }
+  refreshGameSetups();
+}
+
+// ---- 짝 맞추기 (Speed Match) ----
+let wtMatch = { active: false, matched: 0, total: 0, first: null, lock: false, raf: null, startAt: 0 };
+
+function wtMatchShow(view) {
+  const setupEl = document.getElementById('matchSetup');
+  const runEl = document.getElementById('matchRun');
+  if (setupEl) setupEl.style.display = view === 'setup' ? 'flex' : 'none';
+  if (runEl) runEl.style.display = view === 'run' ? 'flex' : 'none';
+}
+
+function stopMatchTimer() {
+  wtMatch.active = false;
+  if (wtMatch.raf) {
+    cancelAnimationFrame(wtMatch.raf);
+    wtMatch.raf = null;
+  }
+  wtMatch.lock = false;
+  wtMatch.first = null;
+}
+
+function wtFormatClock(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(s / 60);
+  const r = s - m * 60;
+  return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1);
+}
+
+function startMatch() {
+  stopAllGameTimers();
+  const picked = shuffle(wtCurrentDayPool()).slice(0, 6);
+  if (!picked.length) return;
+  wtMatch.matched = 0;
+  wtMatch.total = picked.length;
+  wtMatch.first = null;
+  wtMatch.lock = false;
+  wtMatch.active = true;
+  wtMatch.startAt = performance.now();
+  const tiles = [];
+  picked.forEach(w => {
+    tiles.push({ id: w.id, type: 'en', text: w.word });
+    tiles.push({ id: w.id, type: 'ko', text: w.short });
+  });
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = shuffle(tiles).map(t =>
+    `<button class="match-card match-card--${t.type}" type="button" data-mid="${t.id}" data-mtype="${t.type}">${t.text}</button>`
+  ).join('');
+  grid.querySelectorAll('.match-card').forEach(card => card.addEventListener('click', () => wtMatchTap(card)));
+  document.getElementById('matchPairsLeft').textContent = '남은 짝 ' + (wtMatch.total - wtMatch.matched);
+  document.getElementById('matchTimer').textContent = '⏱ 0:00.0';
+  wtMatchShow('run');
+  wtMatchTick();
+}
+
+function wtMatchTick() {
+  if (!wtMatch.active) return;
+  const elapsed = (performance.now() - wtMatch.startAt) / 1000;
+  const el = document.getElementById('matchTimer');
+  if (el) el.textContent = '⏱ ' + wtFormatClock(elapsed);
+  wtMatch.raf = requestAnimationFrame(wtMatchTick);
+}
+
+function wtMatchTap(card) {
+  if (!wtMatch.active || wtMatch.lock) return;
+  if (card.classList.contains('matched')) return;
+  if (card === wtMatch.first) {
+    card.classList.remove('selected');
+    wtMatch.first = null;
+    return;
+  }
+  if (!wtMatch.first) {
+    wtMatch.first = card;
+    card.classList.add('selected');
+    return;
+  }
+  const a = wtMatch.first;
+  const b = card;
+  const isPair = a.dataset.mid === b.dataset.mid && a.dataset.mtype !== b.dataset.mtype;
+  if (isPair) {
+    a.classList.remove('selected');
+    b.classList.remove('selected');
+    a.classList.add('matched');
+    b.classList.add('matched');
+    wtMatch.first = null;
+    wtMatch.matched++;
+    const w = WORDS.find(x => x.id === a.dataset.mid);
+    if (w) playWord(w.id);
+    document.getElementById('matchPairsLeft').textContent = '남은 짝 ' + (wtMatch.total - wtMatch.matched);
+    if (wtMatch.matched >= wtMatch.total) wtMatchClear();
+  } else {
+    wtMatch.lock = true;
+    b.classList.add('selected');
+    a.classList.add('wrong');
+    b.classList.add('wrong');
+    setTimeout(() => {
+      a.classList.remove('wrong', 'selected');
+      b.classList.remove('wrong', 'selected');
+      wtMatch.first = null;
+      wtMatch.lock = false;
+    }, 480);
+  }
+}
+
+function wtMatchClear() {
+  const elapsed = (performance.now() - wtMatch.startAt) / 1000;
+  stopMatchTimer();
+  addCoins(5);
+  touchStreak();
+  showCelebration('MATCH CLEAR!', wtMatch.total, {
+    title: wtMatch.total + '쌍 모두 맞췄어요!',
+    sub: '기록 ' + wtFormatClock(elapsed) + ' · 🪙 +5 코인!'
+  });
+}
+
+// ---- 예문 빈칸 (Fill in the Blank) ----
+const WT_IRREG = {
+  say: 'said', person: 'people', become: 'became', win: 'won', hang: 'hung',
+  give: 'gave', pay: 'paid', cry: 'cries', throw: 'threw', forget: 'forgot', child: 'children'
+};
+
+function wtWordVariants(word) {
+  const base = [];
+  const expand = (s) => {
+    const m = s.match(/\[([^\]]+)\]/);
+    if (!m) {
+      const t = s.replace(/\s+/g, ' ').trim();
+      if (t) base.push(t);
+      return;
+    }
+    expand(s.slice(0, m.index) + s.slice(m.index + m[0].length));
+    expand(s.slice(0, m.index) + m[1] + s.slice(m.index + m[0].length));
+  };
+  expand(String(word || '').toLowerCase());
+  const out = new Set(base);
+  base.forEach(v => {
+    const toks = v.split(' ');
+    toks.forEach((t, i) => {
+      if (WT_IRREG[t]) {
+        const nt = toks.slice();
+        nt[i] = WT_IRREG[t];
+        out.add(nt.join(' '));
+      }
+    });
+  });
+  return Array.from(out).sort((a, b) => b.length - a.length);
+}
+
+function wtMaskExample(w) {
+  const sentence = w.exEn || '';
+  const variants = wtWordVariants(w.word);
+  for (let i = 0; i < variants.length; i++) {
+    const v = variants[i];
+    const re = new RegExp('(^|[^A-Za-z])(' + wtEscapeRe(v) + ')(?![A-Za-z])', 'i');
+    const m = re.exec(sentence);
+    if (m) {
+      const start = m.index + m[1].length;
+      const end = start + m[2].length;
+      return { masked: sentence.slice(0, start) + '____' + sentence.slice(end), ok: true };
+    }
+  }
+  const toks = String(w.word || '').split(/[^A-Za-z]+/).filter(t => t.length > 2);
+  for (let i = 0; i < toks.length; i++) {
+    let stem = toks[i].toLowerCase();
+    if (stem.endsWith('e') && stem.length > 3) stem = stem.slice(0, -1);
+    const re = new RegExp('(^|[^A-Za-z])(' + wtEscapeRe(stem) + '[a-z]*)(?![A-Za-z])', 'i');
+    const m = re.exec(sentence);
+    if (m && m[2].length - stem.length <= 2) {
+      const start = m.index + m[1].length;
+      const end = start + m[2].length;
+      return { masked: sentence.slice(0, start) + '____' + sentence.slice(end), ok: true };
+    }
+  }
+  return { masked: sentence, ok: false };
+}
+
+let wtBlank = { queue: [], idx: 0, score: 0, wrong: [], answered: false, timer: null, cheerActive: false };
+
+function wtBlankBuildQueue(customList) {
+  if (customList && customList.length) {
+    return shuffle(customList).map(w => ({ w: w, masked: wtMaskExample(w).masked }));
+  }
+  const pool = wtCurrentDayPool();
+  let list = shuffle(pool).filter(w => w.exEn && w.word && wtMaskExample(w).ok);
+  list = list.slice(0, Math.min(20, list.length));
+  return list.map(w => ({ w: w, masked: wtMaskExample(w).masked }));
+}
+
+function showBlankView(view) {
+  const setupEl = document.getElementById('blankSetup');
+  const runEl = document.getElementById('blankRun');
+  const resEl = document.getElementById('blankResult');
+  if (setupEl) setupEl.style.display = view === 'setup' ? 'flex' : 'none';
+  if (runEl) runEl.style.display = view === 'run' ? 'flex' : 'none';
+  if (resEl) resEl.style.display = view === 'result' ? 'flex' : 'none';
+}
+
+function stopBlankTimer() {
+  if (wtBlank.timer) {
+    clearTimeout(wtBlank.timer);
+    wtBlank.timer = null;
+  }
+  const pop = document.getElementById('blankCheerPop');
+  if (pop) pop.classList.remove('show');
+  wtBlank.cheerActive = false;
+}
+
+function startBlank(customList) {
+  stopAllGameTimers();
+  wtBlank.queue = wtBlankBuildQueue(customList);
+  if (!wtBlank.queue.length) return;
+  wtBlank.idx = 0;
+  wtBlank.score = 0;
+  wtBlank.wrong = [];
+  showBlankView('run');
+  wtBlankShow();
+}
+
+function wtBlankShow() {
+  stopBlankTimer();
+  if (wtBlank.idx >= wtBlank.queue.length) {
+    finishBlank();
+    return;
+  }
+  const q = wtBlank.queue[wtBlank.idx];
+  wtBlank.answered = false;
+  document.getElementById('blankProgress').textContent = (wtBlank.idx + 1) + ' / ' + wtBlank.queue.length;
+  document.getElementById('blankScoreLive').textContent = '정답 ' + wtBlank.score;
+  document.getElementById('blankBuddy').src = charForWord(q.w.id);
+  const sentEl = document.getElementById('blankSentence');
+  sentEl.innerHTML = wtEscapeHtml(q.masked).replace('____', '<span class="blank-gap">____</span>');
+  const koEl = document.getElementById('blankKo');
+  koEl.style.display = 'none';
+  koEl.textContent = q.w.exKo || '';
+  const fb = document.getElementById('blankFeedback');
+  fb.style.display = 'none';
+  fb.textContent = '';
+  const playBtn = document.getElementById('blankPlayEx');
+  playBtn.dataset.playEx = q.w.id;
+
+  const sameDay = WORDS.filter(x => x.day === q.w.day && x.id !== q.w.id);
+  let others = shuffle(sameDay).slice(0, 3);
+  if (others.length < 3) {
+    const rest = shuffle(WORDS.filter(x => x.id !== q.w.id && !others.some(o => o.id === x.id)));
+    others = others.concat(rest.slice(0, 3 - others.length));
+  }
+  const options = shuffle([q.w].concat(others));
+  const ch = document.getElementById('blankChoices');
+  ch.style.display = 'grid';
+  ch.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn blank-choice';
+    btn.type = 'button';
+    btn.textContent = opt.word;
+    btn.dataset.wid = opt.id;
+    btn.addEventListener('click', () => wtBlankAnswer(btn, opt, q));
+    ch.appendChild(btn);
+  });
+}
+
+function wtBlankAnswer(btn, picked, q) {
+  if (wtBlank.answered) return;
+  wtBlank.answered = true;
+  const ch = document.getElementById('blankChoices');
+  ch.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const fb = document.getElementById('blankFeedback');
+  const ok = picked.id === q.w.id;
+  document.getElementById('blankKo').style.display = 'block';
+  if (ok) {
+    wtBlank.score++;
+    btn.classList.add('correct');
+    addCoins(2);
+    touchStreak();
+    markCorrect(q.w);
+    fb.style.color = 'var(--green)';
+    fb.textContent = `정답이에요! ${q.w.word} = ${q.w.meaning}`;
+    document.getElementById('blankBuddy').src = CHAR_IMG[HAPPY_CHARS[wtBlank.score % HAPPY_CHARS.length]];
+    showCheerPop('blankCheerPop', 'blankCheerChar', 'blankCheerBubble');
+    wtBlank.cheerActive = true;
+  } else {
+    wtBlank.wrong.push(q.w);
+    recordWrong(q.w);
+    btn.classList.add('wrong');
+    ch.querySelectorAll('button').forEach(b => { if (b.dataset.wid === q.w.id) b.classList.add('correct'); });
+    fb.style.color = 'var(--red)';
+    fb.textContent = `아쉬워요! 정답은 ${q.w.word} (${q.w.meaning})`;
+    document.getElementById('blankBuddy').src = CHAR_IMG[CHEER_CHARS[wtBlank.wrong.length % CHEER_CHARS.length]];
+  }
+  document.getElementById('blankScoreLive').textContent = '정답 ' + wtBlank.score;
+  fb.style.display = 'block';
+  wtBlank.timer = setTimeout(() => {
+    wtBlank.idx++;
+    wtBlankShow();
+  }, ok ? 1600 : 2100);
+}
+
+function finishBlank() {
+  stopBlankTimer();
+  touchStreak();
+  showBlankView('result');
+  const total = wtBlank.queue.length;
+  const pct = total ? Math.round((wtBlank.score / total) * 100) : 0;
+  document.getElementById('blankResScore').textContent = `${wtBlank.score} / ${total}`;
+  const rb = document.getElementById('blankResBuddy');
+  if (pct === 100) {
+    rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['usagi']}" alt="">`;
+    document.getElementById('blankResSub').textContent = '대단해요! 전부 다 맞혔어요.';
+  } else if (pct >= 80) {
+    rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['hachiware']}" alt="">`;
+    document.getElementById('blankResSub').textContent = `정답률 ${pct}% · 정말 잘했어요!`;
+  } else {
+    rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['chiikawa']}" alt="">`;
+    document.getElementById('blankResSub').textContent = `정답률 ${pct}% · 틀린 단어만 한 번 더 풀어 볼까요?`;
+  }
+  const wl = document.getElementById('blankWrongList');
+  if (wtBlank.wrong.length === 0) {
+    wl.innerHTML = '';
+    document.getElementById('blankRetryWrongBtn').style.display = 'none';
+  } else {
+    wl.innerHTML = wtBlank.wrong.map(w => `
+      <div class="wrong-row">
+        <div class="wrong-left">
+          <img class="wrong-buddy" src="${charForWord(w.id)}" alt="">
+          <div>
+            <div class="wrong-en">${wtEscapeHtml(w.word)}</div>
+            <div class="wrong-ko">${wtEscapeHtml(w.meaning)}</div>
+          </div>
+        </div>
+        <button class="chip" type="button" data-blank-replay="${w.id}" style="background:var(--card); box-shadow:none;">발음</button>
+      </div>
+    `).join('');
+    wl.querySelectorAll('[data-blank-replay]').forEach(b => {
+      b.addEventListener('click', () => playWord(b.dataset.blankReplay));
+    });
+    document.getElementById('blankRetryWrongBtn').style.display = 'inline-flex';
+  }
+}
+
+// ---- 1분 집중 복습 (Review Dojo) ----
+const REVIEW_SECONDS = 60;
+let wtReview = {
+  active: false, practice: false, queue: [], idx: 0, score: 0, wrong: [],
+  endAt: 0, raf: null, nextTimer: null, answered: false, total: 0
+};
+
+function showReviewView(view) {
+  const setupEl = document.getElementById('reviewSetup');
+  const runEl = document.getElementById('reviewRun');
+  const resEl = document.getElementById('reviewResult');
+  if (setupEl) setupEl.style.display = view === 'setup' ? 'flex' : 'none';
+  if (runEl) runEl.style.display = view === 'run' ? 'flex' : 'none';
+  if (resEl) resEl.style.display = view === 'result' ? 'flex' : 'none';
+}
+
+function renderReviewSetup() {
+  const sum = document.getElementById('reviewSummary');
+  const startBtn = document.getElementById('reviewStartBtn');
+  const pracBtn = document.getElementById('reviewPracticeBtn');
+  const sub = document.getElementById('reviewSetupSub');
+  if (!sum || !startBtn || !pracBtn) return;
+  const wrongWords = wtWrongWords();
+  if (wrongWords.length === 0) {
+    sum.innerHTML = `<div class="review-empty"><div class="review-empty-title">틀린 단어가 없어요! 완벽해요 🎉</div><div class="review-empty-sub">지금은 현재 Day 단어로 랜덤 연습을 해 볼 수 있어요.</div></div>`;
+    startBtn.disabled = true;
+    startBtn.textContent = '복습할 오답이 없어요';
+    pracBtn.style.display = 'inline-flex';
+    if (sub) sub.textContent = '오답노트가 비어 있어요. 현재 Day 단어로 가볍게 연습해 봐요!';
+  } else {
+    sum.innerHTML = `<div class="review-pool-label">오답노트 ${wrongWords.length}개 · 1분 동안 집중 복습!</div><div class="review-pool">` +
+      wrongWords.slice(0, 12).map(w => `<span class="review-pool-chip"><b>${wtEscapeHtml(w.word)}</b> ${wtEscapeHtml(w.short)}</span>`).join('') +
+      (wrongWords.length > 12 ? `<span class="review-pool-more">+${wrongWords.length - 12}</span>` : '') +
+      `</div>`;
+    startBtn.disabled = false;
+    startBtn.textContent = '1분 복습 시작! (' + wrongWords.length + '개)';
+    pracBtn.style.display = 'none';
+    if (sub) sub.textContent = '틀린 단어만 모아 1분 동안 집중해서 풀어 봐요!';
+  }
+}
+
+function startReview(practice) {
+  stopAllGameTimers();
+  const pool = practice ? shuffle(wtCurrentDayPool()).slice(0, 20) : shuffle(wtWrongWords());
+  if (!pool.length) {
+    showReviewView('setup');
+    renderReviewSetup();
+    return;
+  }
+  wtReview.active = true;
+  wtReview.practice = !!practice;
+  wtReview.queue = pool;
+  wtReview.total = pool.length;
+  wtReview.idx = 0;
+  wtReview.score = 0;
+  wtReview.wrong = [];
+  wtReview.answered = false;
+  wtReview.endAt = performance.now() + REVIEW_SECONDS * 1000;
+  showReviewView('run');
+  wtReviewShow();
+  wtReviewTick();
+}
+
+function wtReviewShow() {
+  if (!wtReview.active) return;
+  if (wtReview.idx >= wtReview.queue.length) {
+    finishReview('done');
+    return;
+  }
+  const w = wtReview.queue[wtReview.idx];
+  wtReview.answered = false;
+  document.getElementById('reviewProgress').textContent = (wtReview.idx + 1) + ' / ' + wtReview.total;
+  document.getElementById('reviewWord').textContent = w.word;
+  document.getElementById('reviewIpa').textContent = w.ipa || '';
+  document.getElementById('reviewBuddy').src = charForWord(w.id);
+  document.getElementById('reviewPhase').textContent = '이 단어의 뜻은?';
+  const fb = document.getElementById('reviewFeedback');
+  fb.style.display = 'none';
+  fb.textContent = '';
+
+  const others = shuffle(WORDS.filter(x => x.id !== w.id)).slice(0, 3);
+  const opts = shuffle([w].concat(others));
+  const ch = document.getElementById('reviewChoices');
+  ch.style.display = 'grid';
+  ch.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = opt.short;
+    btn.dataset.wid = opt.id;
+    btn.addEventListener('click', () => wtReviewAnswer(btn, opt, w));
+    ch.appendChild(btn);
+  });
+  playWord(w.id);
+}
+
+function wtReviewAnswer(btn, picked, target) {
+  if (!wtReview.active || wtReview.answered) return;
+  wtReview.answered = true;
+  const ch = document.getElementById('reviewChoices');
+  ch.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const fb = document.getElementById('reviewFeedback');
+  const ok = picked.id === target.id;
+  if (ok) {
+    wtReview.score++;
+    btn.classList.add('correct');
+    addCoins(2);
+    touchStreak();
+    markCorrect(target);
+    fb.style.color = 'var(--green)';
+    fb.textContent = `정답이에요! ${target.word} = ${target.meaning}`;
+    document.getElementById('reviewBuddy').src = CHAR_IMG[HAPPY_CHARS[wtReview.score % HAPPY_CHARS.length]];
+    document.getElementById('reviewPhase').textContent = 'Great! 정답이에요!';
+  } else {
+    wtReview.wrong.push(target);
+    recordWrong(target);
+    btn.classList.add('wrong');
+    ch.querySelectorAll('button').forEach(b => { if (b.dataset.wid === target.id) b.classList.add('correct'); });
+    fb.style.color = 'var(--red)';
+    fb.textContent = `아까워요! ${target.word} = ${target.meaning}`;
+  }
+  fb.style.display = 'block';
+  wtReview.nextTimer = setTimeout(() => {
+    wtReview.nextTimer = null;
+    wtReview.idx++;
+    wtReviewShow();
+  }, ok ? 900 : 1400);
+}
+
+function wtReviewTick() {
+  if (!wtReview.active) return;
+  const remain = Math.max(0, (wtReview.endAt - performance.now()) / 1000);
+  const fill = document.getElementById('reviewTimerFill');
+  if (fill) {
+    fill.style.transform = 'scaleX(' + (remain / REVIEW_SECONDS).toFixed(4) + ')';
+    fill.classList.toggle('warn', remain <= 30 && remain > 12);
+    fill.classList.toggle('danger', remain <= 12);
+  }
+  const t = document.getElementById('reviewTimer');
+  if (t) {
+    const whole = Math.ceil(remain);
+    t.textContent = '⏱ ' + Math.floor(whole / 60) + ':' + wtPad2(whole % 60);
+  }
+  if (remain <= 0) {
+    finishReview('time');
+    return;
+  }
+  wtReview.raf = requestAnimationFrame(wtReviewTick);
+}
+
+function stopReviewTimer() {
+  wtReview.active = false;
+  if (wtReview.raf) {
+    cancelAnimationFrame(wtReview.raf);
+    wtReview.raf = null;
+  }
+  if (wtReview.nextTimer) {
+    clearTimeout(wtReview.nextTimer);
+    wtReview.nextTimer = null;
+  }
+}
+
+function finishReview(reason) {
+  stopReviewTimer();
+  showReviewView('result');
+  const left = wtWrongCount();
+  document.getElementById('reviewResScore').textContent = wtReview.score + ' / ' + wtReview.total;
+  document.getElementById('reviewResSub').textContent = (reason === 'time' ? '1분 종료! ' : '복습 완료! ') + '오답노트에 ' + left + '개 남았어요.';
+  const rb = document.getElementById('reviewResBuddy');
+  rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG[wtReview.wrong.length === 0 && wtReview.score > 0 ? 'usagi' : 'chiikawa']}" alt="">`;
+  renderReviewSetup();
+}
+
+// ---- 코인 & 치이카와 스티커 도감 ----
+const WT_STICKERS = [
+  { key: 'chiikawa', name: '치이카와', cost: 10, praise: '치이카와가 왔어요! 야하~ 최고예요!' },
+  { key: 'hachiware', name: '하치와레', cost: 20, praise: '하치와레 등장! 머리가 좋아요!' },
+  { key: 'usagi', name: '우사기', cost: 30, praise: '우사기 폴짝! 정말 신나요~!' },
+  { key: 'momonga', name: '모몽가', cost: 40, praise: '모몽가가 날아왔어요! 냥~' },
+  { key: 'kurimanju', name: '쿠리만쥬', cost: 50, praise: '쿠리만쥬와 친구가 됐어요!' },
+  { key: 'rakko', name: '랏코', cost: 60, praise: '랏코가 든든하게 지켜 줘요!' },
+  { key: 'shisa', name: '시사', cost: 70, praise: '시사가 방긋! 용감해요!' },
+  { key: 'kani', name: '카니', cost: 80, praise: '카니까지! 8명 모두 모았어요!' }
+];
+
+let wtStickers = (function () {
+  const a = wtReadJSON(WT_KEYS.stickers, []);
+  return Array.isArray(a) ? a.filter(k => WT_STICKERS.some(s => s.key === k)) : [];
+})();
+
+function wtStickerOwned(key) { return wtStickers.indexOf(key) !== -1; }
+
+function renderStickers() {
+  const grid = document.getElementById('stickerGrid');
+  if (!grid) return;
+  const owned = wtStickers.length;
+  const sc = document.getElementById('stickerCoins');
+  if (sc) sc.textContent = wtCoins;
+  const fill = document.getElementById('stickerProgressFill');
+  if (fill) fill.style.width = (owned / WT_STICKERS.length * 100) + '%';
+  const note = document.getElementById('stickerProgressNote');
+  if (note) note.textContent = owned + ' / ' + WT_STICKERS.length + ' 친구를 모았어요' + (owned === WT_STICKERS.length ? ' · 도감 완성! 🎉' : '');
+  const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  grid.innerHTML = WT_STICKERS.map(s => {
+    const has = wtStickerOwned(s.key);
+    const can = !has && wtCoins >= s.cost;
+    const aria = has ? s.name + ' 획득!' : s.name + ' · ' + s.cost + '코인에 해금';
+    return `<button class="sticker-card ${has ? 'unlocked' : 'locked'}${can ? ' ready' : ''}" type="button" data-sticker="${s.key}" aria-label="${aria}">
+      <span class="sticker-img-wrap">
+        <img src="${CHAR_IMG_CUTOUT[s.key] || CHAR_IMG[s.key]}" alt="${s.name}">
+        ${has ? '<span class="sticker-sparkle" aria-hidden="true">✨</span>' : '<span class="sticker-lock" aria-hidden="true">' + lockSvg + '</span>'}
+      </span>
+      <span class="sticker-name">${s.name}</span>
+      <span class="sticker-cost">${has ? '획득!' : '🪙 ' + s.cost}</span>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('[data-sticker]').forEach(btn => {
+    btn.addEventListener('click', () => wtStickerTap(btn.dataset.sticker, btn));
+  });
+}
+
+let wtStickerToastTimer = null;
+function wtShowStickerToast(msg, warn) {
+  const t = document.getElementById('stickerToast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.toggle('warn', !!warn);
+  t.classList.add('show');
+  if (wtStickerToastTimer) clearTimeout(wtStickerToastTimer);
+  wtStickerToastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function wtStickerTap(key, cardEl) {
+  const s = WT_STICKERS.find(x => x.key === key);
+  if (!s) return;
+  if (wtStickerOwned(key)) {
+    wtShowStickerToast(s.name + '는 이미 내 친구예요! 💛', false);
+    return;
+  }
+  if (wtCoins < s.cost) {
+    wtShowStickerToast('코인이 ' + (s.cost - wtCoins) + '개 더 필요해요! 🪙', true);
+    if (cardEl) {
+      cardEl.classList.remove('nope');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('nope');
+    }
+    return;
+  }
+  if (!spendCoins(s.cost)) return;
+  wtStickers.push(key);
+  wtWriteJSON(WT_KEYS.stickers, wtStickers);
+  renderStickers();
+  const newCard = gridQuerySticker(key);
+  if (newCard) newCard.classList.add('sticker--new');
+  wtShowStickerToast('🎉 ' + s.praise, false);
+  playFanfare();
+  if (wtStickers.length === WT_STICKERS.length) {
+    setTimeout(() => {
+      showCelebration('STICKER COMPLETE!', WT_STICKERS.length, {
+        title: '8명 모두 모았어요!',
+        sub: '스티커 도감 완성! 정말 대단해요!'
+      });
+    }, 750);
+  }
+}
+
+function gridQuerySticker(key) {
+  const grid = document.getElementById('stickerGrid');
+  return grid ? grid.querySelector('.sticker-card[data-sticker="' + key + '"]') : null;
+}
+
+// ---- 새 게임/모드 버튼 연결 ----
+document.querySelectorAll('#gameModeChips .game-mode').forEach(btn => {
+  btn.addEventListener('click', () => switchGameMode(btn.dataset.gmode));
+});
+
+document.getElementById('matchStartBtn').addEventListener('click', startMatch);
+document.getElementById('matchStopBtn').addEventListener('click', () => {
+  stopMatchTimer();
+  wtMatchShow('setup');
+  refreshGameSetups();
+});
+
+document.getElementById('blankStartBtn').addEventListener('click', () => startBlank());
+document.getElementById('blankStopBtn').addEventListener('click', () => {
+  stopBlankTimer();
+  showBlankView('setup');
+  refreshGameSetups();
+});
+document.getElementById('blankRestartBtn').addEventListener('click', () => {
+  showBlankView('setup');
+  refreshGameSetups();
+});
+document.getElementById('blankRetryWrongBtn').addEventListener('click', () => {
+  if (wtBlank.wrong.length) startBlank(wtBlank.wrong.slice());
+});
+document.getElementById('blankPlayEx').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const q = wtBlank.queue[wtBlank.idx];
+  if (!q) return;
+  ensureAudioData('ex', q.w.id).then(() => speakExample(q.w.id)).catch(() => {});
+});
+document.getElementById('blankStage').addEventListener('click', (e) => {
+  if (e.target && e.target.closest && e.target.closest('#blankPlayEx')) return;
+  if (wtBlank.answered && wtBlank.cheerActive) {
+    if (wtBlank.timer) {
+      clearTimeout(wtBlank.timer);
+      wtBlank.timer = null;
+    }
+    wtBlank.idx++;
+    wtBlankShow();
+  }
+});
+
+document.getElementById('reviewStartBtn').addEventListener('click', () => {
+  if (wtWrongWords().length) startReview(false);
+});
+document.getElementById('reviewPracticeBtn').addEventListener('click', () => startReview(true));
+document.getElementById('reviewStopBtn').addEventListener('click', () => {
+  stopReviewTimer();
+  showReviewView('setup');
+  renderReviewSetup();
+});
+document.getElementById('reviewAgainBtn').addEventListener('click', () => {
+  const wasPractice = wtReview.practice;
+  if (wasPractice) startReview(true);
+  else if (wtWrongWords().length) startReview(false);
+  else {
+    showReviewView('setup');
+    renderReviewSetup();
+  }
+});
+document.getElementById('reviewBackBtn').addEventListener('click', () => {
+  showReviewView('setup');
+  renderReviewSetup();
+});
+
 // Initial render
 populateBuddyDecor();
 updateProgress();
 renderList();
 renderMap();
+renderStreakAndCoins();
+renderWrongChip();
+renderStickers();
+refreshGameSetups();
 scheduleAudioPreload(currentDay);
 </script>
 
