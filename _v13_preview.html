@@ -65,8 +65,9 @@
     } else if (view === 'cheer') {
       q('.tab-btn[data-tab="quiz"]').click();
       await sleep(140);
+      w.eval('quizSec = 1');
       byId('startQuizBtn').click();
-      await sleep(260);
+      await sleep(1250);
       var target = w.eval('quizQueue[quizIdx].short');
       var btns = Array.prototype.slice.call(d.querySelectorAll('#quizChoices .choice-btn'));
       var hit = btns.filter(function (b) { return b.textContent === target; })[0] || btns[0];
@@ -80,7 +81,7 @@
       q('#gameModeChips .game-mode[data-gmode="review"]').click();
       await sleep(180);
       byId('reviewStartBtn').click();
-      await sleep(360);
+      await sleep(520);
       var rtarget = w.eval('wtReview.queue[wtReview.idx].short');
       var rbtns = Array.prototype.slice.call(d.querySelectorAll('#reviewChoices .choice-btn'));
       var rhit = rbtns.filter(function (b) { return b.textContent === rtarget; })[0] || rbtns[0];
