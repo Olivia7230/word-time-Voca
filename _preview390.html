@@ -10,5 +10,14 @@
 </head>
 <body>
 <iframe id="p390" src="./index.html?preview=390" width="390" height="844" title="390px preview"></iframe>
+<script>
+  (function () {
+    var y = parseInt((location.search.match(/[?&]y=(\d+)/) || [])[1], 10) || 0;
+    var f = document.getElementById('p390');
+    f.addEventListener('load', function () {
+      if (y > 0) { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }
+    });
+  })();
+</script>
 </body>
 </html>
