@@ -24,6 +24,7 @@
   --key: #1F1B18;
   --on-key: #FFFFFF;
   --line: #ECE4DB;
+  --veil: rgba(250, 246, 241, 0.92);
   --shadow: 0 2px 10px rgba(45, 30, 20, 0.06);
   --radius-card: 22px;
   --radius-inner: 14px;
@@ -49,6 +50,7 @@
     --key: #F7F3EE;
     --on-key: #161412;
     --line: rgba(255, 255, 255, 0.08);
+    --veil: rgba(22, 20, 18, 0.92);
     --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
 }
@@ -1208,6 +1210,7 @@ body {
 }
 
 .quiz-stage {
+  position: relative;
   min-height: 160px;
   display: flex;
   flex-direction: column;
@@ -1216,6 +1219,116 @@ body {
   text-align: center;
   gap: 10px;
   padding: 12px 0;
+}
+
+/* Correct-answer cheer pop: random Chiikawa friend + English praise bubble */
+.quiz-cheer-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: var(--veil);
+  pointer-events: none;
+}
+.quiz-cheer-pop.show {
+  display: flex;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: cheerVeilIn 140ms ease-out;
+}
+.cheer-pop-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 156px;
+  height: 156px;
+  margin: -78px 0 0 -78px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 205, 86, 0.55) 0%, rgba(255, 205, 86, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.quiz-cheer-pop.show .cheer-pop-halo {
+  animation: cheerHaloIn 600ms ease-out both;
+}
+.cheer-pop-char {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  padding: 5px;
+  object-fit: contain;
+  box-shadow: 0 6px 16px rgba(30, 56, 28, 0.16);
+  flex-shrink: 0;
+  opacity: 0;
+}
+.quiz-cheer-pop.show .cheer-pop-char {
+  animation: cheerCharPop 520ms cubic-bezier(0.22, 1.6, 0.36, 1) both,
+             cheerCharBob 620ms ease-in-out 520ms infinite alternate;
+}
+.cheer-pop-bubble {
+  position: relative;
+  max-width: 190px;
+  background: var(--card);
+  color: var(--text);
+  border: 2.5px solid var(--green);
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 27px;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(30, 56, 28, 0.14);
+  opacity: 0;
+}
+.cheer-pop-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  background: var(--card);
+  border-left: 2.5px solid var(--green);
+  border-bottom: 2.5px solid var(--green);
+  transform: rotate(45deg);
+}
+.quiz-cheer-pop.show .cheer-pop-bubble {
+  animation: cheerBubblePop 420ms cubic-bezier(0.22, 1.6, 0.36, 1) 110ms both;
+}
+@keyframes cheerVeilIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cheerHaloIn {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+@keyframes cheerCharPop {
+  0% { opacity: 0; transform: translateY(26px) scale(0.3) rotate(-12deg); }
+  70% { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes cheerCharBob {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-5px) rotate(2.5deg); }
+}
+@keyframes cheerBubblePop {
+  0% { opacity: 0; transform: scale(0.5) translateX(-10px); }
+  70% { opacity: 1; transform: scale(1.06) translateX(0); }
+  100% { opacity: 1; transform: scale(1) translateX(0); }
+}
+@media (max-width: 359px) {
+  .cheer-pop-char { width: 64px; height: 64px; border-radius: 18px; }
+  .cheer-pop-bubble { font-size: 21px; padding: 8px 12px; max-width: 140px; }
 }
 
 .quiz-word {
@@ -1915,6 +2028,11 @@ body {
         <div class="quiz-countdown" id="quizPhase">단어를 잘 봐요!</div>
         <div class="quiz-word" id="quizWord">name</div>
         <div class="quiz-ipa" id="quizIpa"></div>
+        <div class="quiz-cheer-pop" id="quizCheerPop" role="status" aria-live="polite">
+          <span class="cheer-pop-halo" aria-hidden="true"></span>
+          <img class="cheer-pop-char" id="cheerPopChar" src="" alt="">
+          <div class="cheer-pop-bubble" id="cheerPopBubble">Great!</div>
+        </div>
       </div>
       <div id="quizAutoControls" style="display:none; gap:8px;">
         <button class="btn fill wide" id="autoRevealBtn">뜻 잠깐 보기</button>
@@ -3146,6 +3264,44 @@ let quizWrong = [];
 let phaseTimer = null;
 let animFrame = null;
 
+// 정답 칭찬 말풍선 (치이카와 친구들이 랜덤으로 나와 영어로 응원)
+const CHEER_PRAISE = ['Great!', 'Good job!', 'Excellent!', 'Brilliant!', 'Awesome!', 'Super!'];
+let cheerActive = false;
+let lastCheerChar = '';
+let lastCheerPraise = '';
+
+function hideCheerPop() {
+  cheerActive = false;
+  const pop = document.getElementById('quizCheerPop');
+  if (pop) pop.classList.remove('show');
+}
+
+function showCheerPop() {
+  const pop = document.getElementById('quizCheerPop');
+  const img = document.getElementById('cheerPopChar');
+  const bubble = document.getElementById('cheerPopBubble');
+  if (!pop || !img || !bubble) return;
+
+  let charPool = CHARS.filter(k => k !== lastCheerChar);
+  if (charPool.length === 0) charPool = CHARS;
+  const pickChar = charPool[Math.floor(Math.random() * charPool.length)];
+  lastCheerChar = pickChar;
+
+  let praisePool = CHEER_PRAISE.filter(t => t !== lastCheerPraise);
+  if (praisePool.length === 0) praisePool = CHEER_PRAISE;
+  const praise = praisePool[Math.floor(Math.random() * praisePool.length)];
+  lastCheerPraise = praise;
+
+  img.src = CHAR_IMG[pickChar];
+  img.alt = pickChar;
+  bubble.textContent = praise;
+
+  pop.classList.remove('show');
+  void pop.offsetWidth; // 애니메이션을 처음부터 다시 시작
+  pop.classList.add('show');
+  cheerActive = true;
+}
+
 function stopQuizTimers() {
   if (phaseTimer) {
     clearTimeout(phaseTimer);
@@ -3155,6 +3311,7 @@ function stopQuizTimers() {
     cancelAnimationFrame(animFrame);
     animFrame = null;
   }
+  hideCheerPop();
 }
 
 function shuffle(arr) {
@@ -3323,6 +3480,7 @@ function handleAnswer(btn, picked, target) {
     fbEl.style.color = 'var(--green)';
     fbEl.textContent = `정답이에요! ${target.word} = ${target.meaning}`;
     document.getElementById('quizBuddy').src = CHAR_IMG[HAPPY_CHARS[quizScore % HAPPY_CHARS.length]];
+    showCheerPop();
   } else {
     quizWrong.push(target);
     btn.classList.add('wrong');
@@ -3341,7 +3499,18 @@ function handleAnswer(btn, picked, target) {
   phaseTimer = setTimeout(() => {
     quizIdx++;
     runQuestion();
-  }, 1150);
+  }, ok ? 1500 : 1150);
+}
+
+// 정답 응원 말풍선을 탭하면 기다리지 않고 바로 다음 문제로
+const quizStageEl = document.getElementById('quizStage');
+if (quizStageEl) {
+  quizStageEl.addEventListener('click', () => {
+    if (!cheerActive) return;
+    stopQuizTimers();
+    quizIdx++;
+    runQuestion();
+  });
 }
 
 function finishQuiz() {
