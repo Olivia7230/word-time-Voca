@@ -15,7 +15,7 @@
   var p = new URLSearchParams(location.search);
   var view = p.get('view') || 'home';
   var f = document.getElementById('p390');
-  if (p.get('h')) f.height = p.get('h');
+  if (p.get('h')) { f.height = p.get('h'); f.style.height = p.get('h') + 'px'; }
   window.__errs = [];
   window.__w = null;
   window.__d = null;
