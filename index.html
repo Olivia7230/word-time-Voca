@@ -610,15 +610,15 @@ body {
   color: var(--on-key);
 }
 
-/* Word Cards — 먼작귀 떡메모지 (v16) */
+/* Word Cards — 먼작귀 떡메모지 (v16 · 크림 1색 통일) */
 .word-list {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 
 .word-list > .word-item:first-child {
-  margin-top: 16px;
+  margin-top: 13px;
 }
 
 .word-item {
@@ -626,46 +626,22 @@ body {
   background: #FFF8EC;
   border: 1.5px solid #EBDCC3;
   border-radius: 18px;
-  padding: 26px 14px 16px 14px;
+  padding: 24px 14px 16px 14px;
   display: flex;
   align-items: flex-start;
   gap: 6px;
   color: #2B241E;
-  box-shadow: 0 4px 0 #E7D9C0, 0 6px 14px rgba(80, 60, 30, 0.05);
+  box-shadow: 0 3px 0 #E6DDD0;
   transition: opacity 160ms ease-out, transform 140ms ease-out;
-}
-
-.word-item.memo-0 {
-  background: #FFF8EC;
-  border-color: #EBDCC3;
-  box-shadow: 0 4px 0 #E7D9C0, 0 6px 14px rgba(80, 60, 30, 0.05);
-}
-
-.word-item.memo-1 {
-  background: #EAF4FF;
-  border-color: #C8DFEE;
-  box-shadow: 0 4px 0 #BCD6E8, 0 6px 14px rgba(60, 90, 120, 0.06);
-}
-
-.word-item.memo-2 {
-  background: #FFF0F3;
-  border-color: #F1CDD5;
-  box-shadow: 0 4px 0 #ECC2CC, 0 6px 14px rgba(120, 60, 70, 0.05);
-}
-
-.word-item.memo-3 {
-  background: #FFF7D6;
-  border-color: #EADCA0;
-  box-shadow: 0 4px 0 #E3D28E, 0 6px 14px rgba(110, 90, 20, 0.05);
 }
 
 /* 메모지 위로 빼꼼 고개 내민 투명 누끼 캐릭터 */
 .word-peek {
   position: absolute;
-  top: -16px;
+  top: -14px;
   left: 14px;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   pointer-events: none;
   z-index: 2;
@@ -3912,7 +3888,7 @@ function renderList() {
   let html = '';
   let lastDay = null;
   let lastIdiomDay = null;
-  items.forEach((w, idx) => {
+  items.forEach(w => {
     if (currentDay === 'all' && w.day !== lastDay) {
       lastDay = w.day;
       html += `<div class="section-label"><img class="sec-buddy" src="${CHAR_IMG[DAY_BUDDY[w.day] || 'kani']}" alt="">Day ${w.day}</div>`;
@@ -3922,10 +3898,9 @@ function renderList() {
       html += `<div class="section-label"><img class="sec-buddy" src="${CHAR_IMG['kurimanju']}" alt="">Day ${w.day} · Idioms &amp; Phrases</div>`;
     }
     const done = isDone(w);
-    const memoTheme = idx % 4;
     const peekChar = CHAR_IMG_CUTOUT[CHARS[(parseInt(w.id, 10) - 1) % CHARS.length]] || charForWord(w.id);
     html += `
-      <div class="word-item memo-${memoTheme} ${done ? 'done' : ''} ${playingId === w.id ? 'playing' : ''}" data-id="${w.id}">
+      <div class="word-item ${done ? 'done' : ''} ${playingId === w.id ? 'playing' : ''}" data-id="${w.id}">
         <img class="word-peek" src="${peekChar}" alt="" aria-hidden="true">
         <button class="check-btn" type="button" data-check="${w.id}" aria-label="외웠어요 체크" aria-pressed="${done ? 'true' : 'false'}">
           <span class="check-box">
