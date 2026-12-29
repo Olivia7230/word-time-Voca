@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v13 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'home';
+  var f = document.getElementById('p390');
+  window.__errs = [];
+  window.__w = null;
+  window.__d = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  for (var i = 1; i <= 6; i++) localStorage.setItem('vocab_d1_' + ('00' + i).slice(-3), '1');
+  var paid = ['001', '002', '003', '004', '005', '006'];
+  localStorage.setItem('wt_done_paid', JSON.stringify(paid));
+  localStorage.setItem('wt_day_bonus', '[]');
+  localStorage.setItem('wt_coins', '130');
+  localStorage.setItem('wt_streak', JSON.stringify({ last: todayStr(), count: 3, best: 5 }));
+  localStorage.setItem('wt_wrong_map', JSON.stringify({ '007': 1, '008': 1, '009': 1, '010': 1, '011': 1 }));
+  localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa', 'hachiware', 'usagi', 'momonga', 'kurimanju', 'rakko', 'shisa', 'kani', 'pochette_yoroi', 'siren', 'anoko']));
+  var NEW10 = ['pochette_yoroi', 'labor_yoroi', 'ramen_yoroi', 'anoko', 'dekatsuyo', 'chiikabu', 'siren', 'hitoha', 'futaba', 'shimajiro'];
+  window.__new10 = NEW10;
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = './index.html?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var byId = function (id) { return d.getElementById(id); };
+    await sleep(420);
+    if (view === 'home') {
+      await sleep(150);
+    } else if (view === 'stickers') {
+      q('.tab-btn[data-tab="map"]').click();
+      await sleep(260);
+      byId('stickerSection').scrollIntoView({ block: 'start' });
+      await sleep(220);
+    } else if (view === 'cheer') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(140);
+      byId('startQuizBtn').click();
+      await sleep(260);
+      var target = w.eval('quizQueue[quizIdx].short');
+      var btns = Array.prototype.slice.call(d.querySelectorAll('#quizChoices .choice-btn'));
+      var hit = btns.filter(function (b) { return b.textContent === target; })[0] || btns[0];
+      hit.click();
+      await sleep(260);
+      w.eval('(function(){for(var i=0;i<60;i++){var el=document.getElementById("cheerPopChar");if(el&&' + JSON.stringify(NEW10) + '.indexOf(el.alt)!==-1)return el.alt;showCheerPop();}return document.getElementById("cheerPopChar").alt;})()');
+      await sleep(620);
+    } else if (view === 'review') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(140);
+      q('#gameModeChips .game-mode[data-gmode="review"]').click();
+      await sleep(180);
+      byId('reviewStartBtn').click();
+      await sleep(360);
+      var rtarget = w.eval('wtReview.queue[wtReview.idx].short');
+      var rbtns = Array.prototype.slice.call(d.querySelectorAll('#reviewChoices .choice-btn'));
+      var rhit = rbtns.filter(function (b) { return b.textContent === rtarget; })[0] || rbtns[0];
+      rhit.click();
+      await sleep(220);
+      w.eval('(function(){for(var i=0;i<60;i++){var el=document.getElementById("reviewCheerChar");if(el&&' + JSON.stringify(NEW10) + '.indexOf(el.alt)!==-1)return el.alt;showCheerPop("reviewCheerPop","reviewCheerChar","reviewCheerBubble");}return document.getElementById("reviewCheerChar").alt;})()');
+      await sleep(520);
+    } else if (view === 'list9') {
+      w.eval('goToDay(9)');
+      await sleep(420);
+    }
+    await sleep(150);
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
