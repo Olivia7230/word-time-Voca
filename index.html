@@ -1870,6 +1870,12 @@ body {
 }
 .hero-pill.bump { animation: pillBump 480ms cubic-bezier(0.22, 1.5, 0.36, 1); }
 .hero-pill--coin { color: #8A5200; }
+/* v12: 배지 일러스트 아이콘 (딸기·별 코인) 크기·정렬 */
+.hero-pill > svg, .celeb-sub > svg { flex-shrink: 0; }
+.sticker-wallet > svg { width: 17px; height: 17px; }
+.sticker-cost > svg { width: 16px; height: 16px; vertical-align: -3px; }
+.sticker-toast > svg { width: 16px; height: 16px; vertical-align: -3px; }
+.coin-float > svg { width: 14px; height: 14px; vertical-align: -2px; }
 .coin-float {
   position: absolute;
   right: 0;
@@ -2200,8 +2206,8 @@ body {
         <h1 class="hero-title" id="heroTitle">WORD TIME<span class="hero-dot">·</span>Day 1</h1>
         <p class="hero-sub">단어를 누르면 발음이 나와요<br>마지막엔 5초 퀴즈!</p>
         <div class="hero-pills">
-          <span class="hero-pill" id="streakPill" title="연속 학습일">🔥 <b id="streakCount">0</b>일</span>
-          <span class="hero-pill hero-pill--coin" id="coinPill" title="내 코인">🪙 <b id="coinCount">0</b><span class="coin-float" id="coinFloat" aria-hidden="true"></span></span>
+          <span class="hero-pill" id="streakPill" title="연속 학습일"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;flex-shrink:0"><path d="M12 21.4C7.2 19.6 4.7 15.8 4.9 12.1 5.1 9.2 7.3 7.5 9.7 7.8c1 .15 1.7 .55 2.3 1.2 .6-.65 1.3-1.05 2.3-1.2 2.4-.3 4.6 1.4 4.8 4.3 .2 3.7-2.3 7.5-7.1 9.3Z" fill="#FF6B7B" stroke="#4A2D2F" stroke-width="1.7" stroke-linejoin="round"/><g fill="#6CC46A" stroke="#4A2D2F" stroke-width="1.3" stroke-linejoin="round"><path d="M12 3.4c.9 1.2 1 2.6 .1 4.1-.9-1.5-.8-2.9-.1-4.1Z"/><path d="M11.6 7.8C9.8 8.1 8 7.3 6.9 5.7 8.9 5.5 10.6 6.2 11.7 7.5Z"/><path d="M12.4 7.8c1.8 .3 3.6-.5 4.7-2.1-2-.2-3.7 .5-4.8 1.8Z"/></g><g fill="#FFF3B0"><ellipse cx="9.1" cy="12.2" rx="1" ry="1.3" transform="rotate(-14 9.1 12.2)"/><ellipse cx="12" cy="11.2" rx="1" ry="1.3"/><ellipse cx="14.9" cy="12.2" rx="1" ry="1.3" transform="rotate(14 14.9 12.2)"/><ellipse cx="10.7" cy="15.6" rx="1" ry="1.3" transform="rotate(-6 10.7 15.6)"/><ellipse cx="13.3" cy="15.6" rx="1" ry="1.3" transform="rotate(6 13.3 15.6)"/></g></svg> <b id="streakCount">0</b>일</span>
+          <span class="hero-pill hero-pill--coin" id="coinPill" title="내 코인"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;flex-shrink:0"><circle cx="12" cy="12" r="9.3" fill="#FFD95C" stroke="#6B4B16" stroke-width="1.7"/><circle cx="12" cy="12" r="6.6" fill="#FFE98A"/><polygon points="12.00,7.55 13.26,10.71 16.66,10.94 14.04,13.11 14.88,16.41 12.00,14.60 9.12,16.41 9.96,13.11 7.34,10.94 10.74,10.71" fill="#FFFFFF" stroke="#6B4B16" stroke-width="0.9" stroke-linejoin="round"/><ellipse cx="7.9" cy="8.1" rx="1.3" ry="0.65" transform="rotate(-42 7.9 8.1)" fill="#FFFFFF" opacity="0.85"/></svg> <b id="coinCount">0</b><span class="coin-float" id="coinFloat" aria-hidden="true"></span></span>
         </div>
       </div>
       <div class="hero-stat">
@@ -2576,7 +2582,7 @@ body {
           <div class="sticker-title">🎁 스티커 도감</div>
           <div class="sticker-sub">코인을 모아 치이카와 친구들을 한 명씩 모아 봐요!</div>
         </div>
-        <span class="sticker-wallet" id="stickerWallet">🪙 <b id="stickerCoins">0</b></span>
+        <span class="sticker-wallet" id="stickerWallet"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;flex-shrink:0"><circle cx="12" cy="12" r="9.3" fill="#FFD95C" stroke="#6B4B16" stroke-width="1.7"/><circle cx="12" cy="12" r="6.6" fill="#FFE98A"/><polygon points="12.00,7.55 13.26,10.71 16.66,10.94 14.04,13.11 14.88,16.41 12.00,14.60 9.12,16.41 9.96,13.11 7.34,10.94 10.74,10.71" fill="#FFFFFF" stroke="#6B4B16" stroke-width="0.9" stroke-linejoin="round"/><ellipse cx="7.9" cy="8.1" rx="1.3" ry="0.65" transform="rotate(-42 7.9 8.1)" fill="#FFFFFF" opacity="0.85"/></svg> <b id="stickerCoins">0</b></span>
       </div>
       <div class="sticker-progress-track"><div class="sticker-progress-fill" id="stickerProgressFill"></div></div>
       <div class="sticker-progress-note" id="stickerProgressNote">0 / 8 친구를 모았어요</div>
@@ -2674,6 +2680,9 @@ function scheduleAudioPreload(day) {
 </script>
 
 <script>
+/* v12: 배지 일러스트 아이콘 (이모지 대신 직접 그린 파스텔 SVG) */
+const SVG_STRAWBERRY = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;flex-shrink:0"><path d="M12 21.4C7.2 19.6 4.7 15.8 4.9 12.1 5.1 9.2 7.3 7.5 9.7 7.8c1 .15 1.7 .55 2.3 1.2 .6-.65 1.3-1.05 2.3-1.2 2.4-.3 4.6 1.4 4.8 4.3 .2 3.7-2.3 7.5-7.1 9.3Z" fill="#FF6B7B" stroke="#4A2D2F" stroke-width="1.7" stroke-linejoin="round"/><g fill="#6CC46A" stroke="#4A2D2F" stroke-width="1.3" stroke-linejoin="round"><path d="M12 3.4c.9 1.2 1 2.6 .1 4.1-.9-1.5-.8-2.9-.1-4.1Z"/><path d="M11.6 7.8C9.8 8.1 8 7.3 6.9 5.7 8.9 5.5 10.6 6.2 11.7 7.5Z"/><path d="M12.4 7.8c1.8 .3 3.6-.5 4.7-2.1-2-.2-3.7 .5-4.8 1.8Z"/></g><g fill="#FFF3B0"><ellipse cx="9.1" cy="12.2" rx="1" ry="1.3" transform="rotate(-14 9.1 12.2)"/><ellipse cx="12" cy="11.2" rx="1" ry="1.3"/><ellipse cx="14.9" cy="12.2" rx="1" ry="1.3" transform="rotate(14 14.9 12.2)"/><ellipse cx="10.7" cy="15.6" rx="1" ry="1.3" transform="rotate(-6 10.7 15.6)"/><ellipse cx="13.3" cy="15.6" rx="1" ry="1.3" transform="rotate(6 13.3 15.6)"/></g></svg>';
+const SVG_STAR_COIN = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;flex-shrink:0"><circle cx="12" cy="12" r="9.3" fill="#FFD95C" stroke="#6B4B16" stroke-width="1.7"/><circle cx="12" cy="12" r="6.6" fill="#FFE98A"/><polygon points="12.00,7.55 13.26,10.71 16.66,10.94 14.04,13.11 14.88,16.41 12.00,14.60 9.12,16.41 9.96,13.11 7.34,10.94 10.74,10.71" fill="#FFFFFF" stroke="#6B4B16" stroke-width="0.9" stroke-linejoin="round"/><ellipse cx="7.9" cy="8.1" rx="1.3" ry="0.65" transform="rotate(-42 7.9 8.1)" fill="#FFFFFF" opacity="0.85"/></svg>';
 const WORDS = [
   // Day 1 (001-020)
   { day: 1, id: '001', word: 'name', ipa: '[neɪm]', pos: '명', meaning: '이름', short: '이름', exEn: 'My name is Flora.', exKo: '나의 이름은 Flora이다.' },
@@ -3328,7 +3337,7 @@ function toggleDone(id) {
   if (poolAfter.length > 0 && doneBefore < poolAfter.length && doneAfter === poolAfter.length) {
     const label = currentDay === 'all' ? 'ALL CLEAR!' : 'DAY ' + currentDay + ' CLEAR!';
     const gotBonus = awardDayBonus(currentDay);
-    showCelebration(label, poolAfter.length, gotBonus ? { sub: '야하~ 정말 대단해요! +10 🪙 보너스!' } : undefined);
+    showCelebration(label, poolAfter.length, gotBonus ? { sub: '야하~ 정말 대단해요! +10 ' + SVG_STAR_COIN + ' 보너스!' } : undefined);
   }
 }
 
@@ -4368,7 +4377,7 @@ function showCelebration(label, count, opts) {
   document.getElementById('celebBadge').textContent = label;
   document.getElementById('celebTitle').textContent = (opts && opts.title) ? opts.title : (count + ' / ' + count + ' 다 외웠어요!');
   const subEl = document.getElementById('celebSub');
-  if (subEl) subEl.textContent = (opts && opts.sub) ? opts.sub : '야하~ 정말 대단해요! 최고예요!';
+  if (subEl) subEl.innerHTML = (opts && opts.sub) ? opts.sub : '야하~ 정말 대단해요! 최고예요!';
 
   layer.innerHTML = '';
   const palette = ['#E8594E', '#FBBF24', '#43B87A', '#60A5FA', '#F472B6', '#A78BFA'];
@@ -4644,7 +4653,7 @@ let wtCoinFloatTimer = null;
 function wtShowCoinFloat(text) {
   const el = document.getElementById('coinFloat');
   if (!el) return;
-  el.textContent = text;
+  el.innerHTML = SVG_STAR_COIN + ' ' + text;
   el.classList.remove('show');
   void el.offsetWidth;
   el.classList.add('show');
@@ -4949,7 +4958,7 @@ function wtMatchClear() {
   touchStreak();
   showCelebration('MATCH CLEAR!', wtMatch.total, {
     title: wtMatch.total + '쌍 모두 맞췄어요!',
-    sub: '기록 ' + wtFormatClock(elapsed) + ' · 🪙 +5 코인!'
+    sub: '기록 ' + wtFormatClock(elapsed) + ' · ' + SVG_STAR_COIN + ' +5 코인!'
   });
 }
 
@@ -5395,7 +5404,7 @@ function renderStickers() {
         ${has ? '<span class="sticker-sparkle" aria-hidden="true">✨</span>' : '<span class="sticker-lock" aria-hidden="true">' + lockSvg + '</span>'}
       </span>
       <span class="sticker-name">${s.name}</span>
-      <span class="sticker-cost">${has ? '획득!' : '🪙 ' + s.cost}</span>
+      <span class="sticker-cost">${has ? '획득!' : SVG_STAR_COIN + ' ' + s.cost}</span>
     </button>`;
   }).join('');
   grid.querySelectorAll('[data-sticker]').forEach(btn => {
@@ -5407,7 +5416,7 @@ let wtStickerToastTimer = null;
 function wtShowStickerToast(msg, warn) {
   const t = document.getElementById('stickerToast');
   if (!t) return;
-  t.textContent = msg;
+  t.innerHTML = msg;
   t.classList.toggle('warn', !!warn);
   t.classList.add('show');
   if (wtStickerToastTimer) clearTimeout(wtStickerToastTimer);
@@ -5422,7 +5431,7 @@ function wtStickerTap(key, cardEl) {
     return;
   }
   if (wtCoins < s.cost) {
-    wtShowStickerToast('코인이 ' + (s.cost - wtCoins) + '개 더 필요해요! 🪙', true);
+    wtShowStickerToast('코인이 ' + (s.cost - wtCoins) + '개 더 필요해요! ' + SVG_STAR_COIN, true);
     if (cardEl) {
       cardEl.classList.remove('nope');
       void cardEl.offsetWidth;
