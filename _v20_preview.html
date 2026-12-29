@@ -16,7 +16,7 @@
   var view = p.get('view') || 'list';
   var h = parseInt(p.get('h') || '844', 10);
   var f = document.getElementById('p390');
-  var app = p.get('app') || '../word-time-voca/index.html';
+  var app = p.get('app') || (location.pathname.indexOf('/tmp_wt20/') >= 0 ? '../word-time-voca/index.html' : './index.html');
   if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
   window.__errs = [];
   window.__report = null;
