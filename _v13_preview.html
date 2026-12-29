@@ -49,7 +49,8 @@
       document.documentElement.dataset.ready = 'error';
     });
   });
-  f.src = './index.html?v=' + Date.now();
+  var app = p.get('app') || './index.html';
+  f.src = app + '?v=' + Date.now();
 
   async function run(w, d) {
     var q = function (sel) { return d.querySelector(sel); };
@@ -91,6 +92,13 @@
       w.eval('(function(){for(var i=0;i<60;i++){var el=document.getElementById("reviewCheerChar");if(el&&' + JSON.stringify(NEW10) + '.indexOf(el.alt)!==-1)return el.alt;showCheerPop("reviewCheerPop","reviewCheerChar","reviewCheerBubble");}return document.getElementById("reviewCheerChar").alt;})()');
       w.eval('(function(){ if (wtReview.nextTimer) { clearTimeout(wtReview.nextTimer); wtReview.nextTimer = null; } })()');
       await sleep(520);
+    } else if (view === 'quizsetup') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(260);
+      var gm = byId('gameModeChips');
+      var r = gm.getBoundingClientRect();
+      w.scrollTo(0, w.scrollY + r.top - 10);
+      await sleep(220);
     } else if (view === 'list9') {
       w.eval('goToDay(9)');
       await sleep(420);
