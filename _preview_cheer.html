@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>WORD TIME cheer preview (temp)</title>
+<style>
+  body { margin: 10px; background: #ddd; font-family: sans-serif; }
+  #row { display: flex; gap: 12px; align-items: flex-start; }
+  iframe { border: 1px solid #999; background: #FAF6F1; display: block; }
+  .cap { font-size: 12px; margin: 4px 0; color: #333; }
+</style>
+</head>
+<body>
+<div id="row"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var chars = (q.get('c') || 'chiikawa,momonga,usagi,hachiware').split(',');
+  var praise = (q.get('p') || 'Great!,Good job!,Excellent!,Brilliant!').split(',');
+  var widths = (q.get('w') || '320,360,375,390').split(',').map(Number);
+  var h = Number(q.get('h') || 620);
+  var row = document.getElementById('row');
+  widths.forEach(function (w, i) {
+    var box = document.createElement('div');
+    var cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = w + 'px · ' + chars[i % chars.length] + ' · ' + praise[i % praise.length];
+    var f = document.createElement('iframe');
+    f.width = w; f.height = h;
+    f.onload = function () {
+      var win = f.contentWindow, d = win.document;
+      win.switchTab('quiz');
+      win.showQuizView('run');
+      d.getElementById('quizProgress').textContent = '3 / 20';
+      d.getElementById('quizScoreLive').textContent = '정답 2';
+      d.getElementById('quizWord').textContent = 'name';
+      d.getElementById('quizWord').classList.remove('hidden-word');
+      var img = d.getElementById('cheerPopChar');
+      img.src = win.CHAR_IMG_CUTOUT[chars[i % chars.length]];
+      d.getElementById('cheerPopBubble').textContent = praise[i % praise.length];
+      d.getElementById('quizCheerPop').classList.add('show');
+      d.getElementById('quizStage').scrollIntoView({ block: 'center' });
+      box.dataset.ready = '1';
+    };
+    f.src = 'index.html';
+    box.appendChild(cap);
+    box.appendChild(f);
+    row.appendChild(box);
+  });
+})();
+</script>
+</body>
+</html>
