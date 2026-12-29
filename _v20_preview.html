@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v20 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'list';
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('p390');
+  var app = p.get('app') || '../word-time-voca/index.html';
+  if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  // 실제 사용자 저장값과 같은 상태: Day 1 20단어 모두 완료
+  for (var d1 = 1; d1 <= 20; d1++) localStorage.setItem('vocab_d1_' + pad(d1), '1');
+  localStorage.setItem('wt_day_bonus', '["1"]');
+  localStorage.setItem('wt_done_paid', JSON.stringify(Array.from({ length: 20 }, function (_, i) { return pad(i + 1); })));
+  localStorage.setItem('wt_streak', JSON.stringify({ last: todayStr(), count: 1, best: 1 }));
+  localStorage.setItem('wt_coins', '20');
+  localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa']));
+
+  // Pickle 미니앱이 이름으로 제공하는 폰트(Jua·Pretendard)를 재현 — 이게 있어야 IMG_5843 재현/수정 확인 가능
+  var PICKLE_FONTS = "@font-face { font-family: 'Jua'; font-style: normal; font-weight: 400; font-display: block; src: url('https://fonts.gstatic.com/s/jua/v18/co3KmW9ljjAjcw.ttf') format('truetype'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }";
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = app + '?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var r = function (el) { var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom)]; };
+    await sleep(700);
+    var st = d.createElement('style');
+    st.textContent = PICKLE_FONTS + '\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    await sleep(200);
+    try {
+      await Promise.all([
+        d.fonts.load('24px Jua'), d.fonts.load('400 24px Pretendard'), d.fonts.load('500 24px Pretendard'), d.fonts.load('26px WordTimeItim')
+      ]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(500);
+
+    var report = { view: view, scrollWidth: d.documentElement.scrollWidth };
+    report.fonts = Array.prototype.slice.call(d.fonts).map(function (f) { return f.family + ':' + f.weight + ':' + f.status; });
+
+    if (view === 'list' || view === 'list_before') {
+      if (view === 'list_before') {
+        qa('.word-en').forEach(function (el) { el.style.fontFamily = 'Jua, Pretendard, sans-serif'; el.style.fontWeight = '400'; el.style.letterSpacing = '-0.01em'; });
+      }
+      var tabl = q('.tab-btn[data-tab="list"]');
+      if (tabl) tabl.click();
+      await sleep(600);
+      w.scrollTo(0, 0);
+      await sleep(300);
+      var wen = qa('.word-en').slice(0, 5).map(function (el) {
+        var cs = w.getComputedStyle(el);
+        var b = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), ff: cs.fontFamily, fw: cs.fontWeight, fs: cs.fontSize, ls: cs.letterSpacing, w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top) };
+      });
+      report.wordEn = wen;
+      report.juaFontLoaded = d.fonts.check('24px Jua');
+      report.enFontLoaded = d.fonts.check('500 24px Pretendard');
+      var juaUsers = [];
+      qa('body *').forEach(function (el) {
+        if (juaUsers.length >= 20) return;
+        var ff = w.getComputedStyle(el).fontFamily || '';
+        if (/(^|[\s,'"])Jua([\s,'"]|$)/.test(ff)) juaUsers.push((el.tagName + '.' + (el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className)).slice(0, 60));
+      });
+      report.elementsNamingJua = juaUsers;
+    } else if (view === 'map') {
+      var tabm = q('.tab-btn[data-tab="map"]');
+      tabm.click();
+      await sleep(700);
+      var board = byId('mapBoard');
+      var bt = board.getBoundingClientRect().top + w.scrollY;
+      w.scrollTo(0, Math.max(0, bt - 118));
+      await sleep(600);
+      var cheerEls = qa('.map-cheer');
+      report.cheerCount = cheerEls.length;
+      var srcSet = {};
+      report.cheers = cheerEls.map(function (el) {
+        var cs = w.getComputedStyle(el);
+        var b = el.getBoundingClientRect();
+        var src = el.getAttribute('src') || '';
+        srcSet[src.slice(0, 200) + ':' + src.length] = 1;
+        return { cls: el.className, ok: el.complete && el.naturalWidth > 0, rect: [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom)], w: Math.round(b.width), h: Math.round(b.height), opacity: cs.opacity, pe: cs.pointerEvents, z: cs.zIndex };
+      });
+      report.cheerUniqueSrc = Object.keys(srcSet).length;
+      var boardRect = board.getBoundingClientRect();
+      report.board = [Math.round(boardRect.left), Math.round(boardRect.right), Math.round(boardRect.top), Math.round(boardRect.bottom), Math.round(boardRect.width), Math.round(boardRect.height)];
+      var targets = [];
+      qa('.stone').forEach(function (el) { targets.push({ kind: 'stone', label: el.getAttribute('aria-label') || '', el: el }); });
+      qa('.stone-tag').forEach(function (el) { targets.push({ kind: 'tag', label: el.textContent, el: el }); });
+      qa('.stone-heart').forEach(function (el) { targets.push({ kind: 'heart', label: '', el: el }); });
+      qa('.goal-flag').forEach(function (el) { targets.push({ kind: 'flag', label: '', el: el }); });
+      qa('.map-usagi').forEach(function (el) { targets.push({ kind: 'usagi', label: '', el: el }); });
+      function ov(a, b) {
+        var x = Math.min(a[1], b[1]) - Math.max(a[0], b[0]);
+        var y = Math.min(a[3], b[3]) - Math.max(a[2], b[2]);
+        return (x > 0 && y > 0) ? [Math.round(x), Math.round(y)] : null;
+      }
+      var overlaps = [];
+      cheerEls.forEach(function (el) {
+        var cr = r(el);
+        targets.forEach(function (t) {
+          var o = ov(cr, r(t.el));
+          if (o) overlaps.push({ cheer: el.className.replace('map-cheer ', ''), with: t.kind, label: t.label, overlapPx: o });
+        });
+      });
+      report.overlaps = overlaps;
+      report.usagi = r(q('.map-usagi'));
+      report.flag = q('.goal-flag') ? r(q('.goal-flag')) : null;
+      report.tags = qa('.stone-tag').map(function (el) { return [el.textContent, r(el)]; });
+      report.hearts = qa('.stone-heart').length;
+      report.daysDone = byId('mapDaysDone') ? byId('mapDaysDone').textContent : null;
+      report.wordsDone = byId('mapWordsDone') ? byId('mapWordsDone').textContent : null;
+      report.scrollY = Math.round(w.scrollY);
+      report.boardInViewport = [Math.round(boardRect.top), Math.round(boardRect.bottom)];
+    }
+    report.errs = window.__errs;
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
