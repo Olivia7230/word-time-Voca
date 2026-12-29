@@ -4024,6 +4024,7 @@ function handleAnswer(btn, picked, target) {
 
   const ok = picked.id === target.id;
   if (ok) {
+    playCorrectSfx();
     quizScore++;
     addCoins(2);
     touchStreak();
@@ -4034,6 +4035,7 @@ function handleAnswer(btn, picked, target) {
     document.getElementById('quizBuddy').src = CHAR_IMG[HAPPY_CHARS[quizScore % HAPPY_CHARS.length]];
     showCheerPop();
   } else {
+    playWrongSfx();
     quizWrong.push(target);
     recordWrong(target);
     btn.classList.add('wrong');
@@ -4232,6 +4234,120 @@ function playDayChime() {
         g.gain.setValueAtTime(0.0001, start);
         g.gain.linearRampToValueAtTime(h.amp, peakAt);
         g.gain.exponentialRampToValueAtTime(h.amp * Math.exp(-6.0 * (endAt - peakAt)), endAt);
+        g.gain.exponentialRampToValueAtTime(0.0001, endAt + 0.03);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(endAt + 0.05);
+      });
+    });
+  } catch (e) {}
+}
+
+// 퀴즈 정답·오답 효과음 (4번 선택) · Web Audio API · 오디오 파일 추가 0
+// 정답: 띠리링! 듀오링고풍 화음 (C5-E5-G5-C6) / 오답: 빠빠빠빵~ 귀여운 트롬본
+const QUIZ_CORRECT_SFX_GAIN = 0.14;
+const QUIZ_WRONG_SFX_GAIN = 0.14;
+function getQuizSfxCtx() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!dayChimeCtx) dayChimeCtx = new Ctx();
+    if (dayChimeCtx.state === 'suspended' && dayChimeCtx.resume) {
+      try { dayChimeCtx.resume(); } catch (e) {}
+    }
+    return dayChimeCtx;
+  } catch (e) { return null; }
+}
+function playCorrectSfx() {
+  try {
+    const ctx = getQuizSfxCtx();
+    if (!ctx) return;
+    const master = ctx.createGain();
+    master.gain.value = QUIZ_CORRECT_SFX_GAIN;
+    master.connect(ctx.destination);
+    const notes = [
+      { f: 523.25, t: 0.000 },  // C5
+      { f: 659.25, t: 0.045 },  // E5
+      { f: 783.99, t: 0.090 },  // G5
+      { f: 1046.50, t: 0.135 }, // C6
+    ];
+    const harmonics = [
+      { mult: 1, amp: 1.0 },
+      { mult: 2, amp: 0.22 },
+      { mult: 3, amp: 0.077 },
+    ];
+    const length = 0.50;
+    const attack = 0.005;
+    const decay = 5.5;
+    const now = ctx.currentTime + 0.01;
+    notes.forEach(n => {
+      const start = now + n.t;
+      const attackEnd = start + attack;
+      const endAt = start + length;
+      harmonics.forEach(h => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f * h.mult, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(h.amp, attackEnd);
+        g.gain.exponentialRampToValueAtTime(h.amp * Math.exp(-decay * (endAt - attackEnd)), endAt);
+        g.gain.exponentialRampToValueAtTime(0.0001, endAt + 0.03);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(endAt + 0.05);
+      });
+    });
+  } catch (e) {}
+}
+function playWrongSfx() {
+  try {
+    const ctx = getQuizSfxCtx();
+    if (!ctx) return;
+    const master = ctx.createGain();
+    master.gain.value = QUIZ_WRONG_SFX_GAIN;
+    master.connect(ctx.destination);
+    // 빠빠빠빵~ (D4 → C#4 → C4 → B3, 마지막 음은 215Hz까지 미끄러지는 귀여운 트롬본)
+    const notes = [
+      { f: 293.66, to: null,   t: 0.00, d: 0.16, decay: 5.0, vib: 0 },  // D4
+      { f: 277.18, to: null,   t: 0.17, d: 0.16, decay: 5.0, vib: 0 },  // C#4
+      { f: 261.63, to: null,   t: 0.34, d: 0.16, decay: 5.0, vib: 0 },  // C4
+      { f: 246.94, to: 215.00, t: 0.51, d: 0.36, decay: 3.8, vib: 1 },  // B3 → 215Hz
+    ];
+    const harmonics = [
+      { mult: 1, amp: 0.65 },
+      { mult: 2, amp: 0.30 },
+      { mult: 3, amp: 0.12 },
+    ];
+    const attack = 0.006;
+    const now = ctx.currentTime + 0.01;
+    notes.forEach(n => {
+      const start = now + n.t;
+      const attackEnd = start + attack;
+      const endAt = start + n.d;
+      let vibGain = null;
+      if (n.vib) {
+        const vibOsc = ctx.createOscillator();
+        vibGain = ctx.createGain();
+        vibOsc.type = 'sine';
+        vibOsc.frequency.setValueAtTime(4.5, start);  // 비브라토 4.5Hz
+        vibGain.gain.value = 6.5;                     // ±6.5Hz
+        vibOsc.connect(vibGain);
+        vibOsc.start(start);
+        vibOsc.stop(endAt + 0.05);
+      }
+      harmonics.forEach(h => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f * h.mult, start);
+        if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to * h.mult, endAt);
+        if (vibGain) vibGain.connect(osc.frequency);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(h.amp, attackEnd);
+        g.gain.exponentialRampToValueAtTime(h.amp * Math.exp(-n.decay * (endAt - attackEnd)), endAt);
         g.gain.exponentialRampToValueAtTime(0.0001, endAt + 0.03);
         osc.connect(g);
         g.connect(master);
@@ -4992,6 +5108,7 @@ function wtBlankAnswer(btn, picked, q) {
   const ok = picked.id === q.w.id;
   document.getElementById('blankKo').style.display = 'block';
   if (ok) {
+    playCorrectSfx();
     wtBlank.score++;
     btn.classList.add('correct');
     addCoins(2);
@@ -5003,6 +5120,7 @@ function wtBlankAnswer(btn, picked, q) {
     showCheerPop('blankCheerPop', 'blankCheerChar', 'blankCheerBubble');
     wtBlank.cheerActive = true;
   } else {
+    playWrongSfx();
     wtBlank.wrong.push(q.w);
     recordWrong(q.w);
     btn.classList.add('wrong');
@@ -5166,6 +5284,7 @@ function wtReviewAnswer(btn, picked, target) {
   const fb = document.getElementById('reviewFeedback');
   const ok = picked.id === target.id;
   if (ok) {
+    playCorrectSfx();
     wtReview.score++;
     btn.classList.add('correct');
     addCoins(2);
@@ -5176,6 +5295,7 @@ function wtReviewAnswer(btn, picked, target) {
     document.getElementById('reviewBuddy').src = CHAR_IMG[HAPPY_CHARS[wtReview.score % HAPPY_CHARS.length]];
     document.getElementById('reviewPhase').textContent = 'Great! 정답이에요!';
   } else {
+    playWrongSfx();
     wtReview.wrong.push(target);
     recordWrong(target);
     btn.classList.add('wrong');
