@@ -2972,6 +2972,7 @@ body.drec-open { overflow: hidden; }
   to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .drec-sheet { animation: none; } }
+.drec-sheet:focus { outline: none; }
 
 .drec-head {
   flex-shrink: 0;
@@ -3847,7 +3848,7 @@ body.drec-open { overflow: hidden; }
 </div>
 <!-- v22: Day 전체 읽기 녹음 모달 -->
 <div class="drec-modal" id="dayRecModal" role="dialog" aria-modal="true" aria-labelledby="dayRecTitle" hidden>
-  <div class="drec-sheet">
+  <div class="drec-sheet" tabindex="-1">
     <div class="drec-head">
       <div class="drec-title-wrap">
         <h2 class="drec-title" id="dayRecTitle">Day 1 전체 읽기 녹음</h2>
@@ -8159,9 +8160,9 @@ function drecOpen() {
     modal.hidden = false;
     document.body.classList.add('drec-open');
   }
-  const closeBtn = document.getElementById('dayRecClose');
-  if (closeBtn && closeBtn.focus) {
-    try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
+  const sheet = modal ? modal.querySelector('.drec-sheet') : null;
+  if (sheet && sheet.focus) {
+    try { sheet.focus({ preventScroll: true }); } catch (e) {}
   }
 }
 
