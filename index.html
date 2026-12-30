@@ -674,7 +674,6 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding-right: 34px;
 }
 
 .word-num {
@@ -959,7 +958,6 @@ body {
 .word-item .ex-play-btn { background: #FFFFFF; color: #C83E34; border-color: #FDECEA; }
 .word-item .ex-play-btn.speaking { background: #E04F44; border-color: #E04F44; color: #FFFFFF; }
 .word-item .word-ex-row.speaking { background: #FDECEA; border-color: rgba(224, 79, 68, 0.35); }
-.word-item .wrong-clear-chip { background: #FDECEA; color: #C83E34; }
 
 .check-btn {
   appearance: none;
@@ -1881,7 +1879,7 @@ body {
 .map-lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #E0D4BF; background: #F5EFE3; }
 .map-lg--done { border-color: #35A066; background: #A8E7C0; }
 .map-lg--doing { border-color: #F0A32E; background: #FFE6A6; }
-/* ===== v9: 스트릭·코인 배지 · 오답 · 게임 · 스티커 도감 ===== */
+/* ===== v9: 스트릭·코인 배지 · 게임 · 스티커 도감 ===== */
 .hero-pills {
   display: flex;
   align-items: center;
@@ -1943,28 +1941,10 @@ body {
   100% { transform: scale(1); }
 }
 
-#filterChips .chip[data-filter="wrong"].has-wrong { color: var(--coral-dark); }
-#filterChips .chip[data-filter="wrong"].active { background: var(--coral); color: #FFFFFF; }
-@media (prefers-color-scheme: dark) {
-  #filterChips .chip[data-filter="wrong"].has-wrong { color: var(--coral); }
-}
-.wrong-clear-chip {
-  align-self: flex-start;
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 12px;
-  background: var(--coral-soft);
-  color: var(--coral-dark);
-  box-shadow: none;
-}
-@media (prefers-color-scheme: dark) {
-  .wrong-clear-chip { color: var(--coral); }
-}
-
 /* 퀴즈·게임 모드 전환 */
 .game-modes {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
   background: var(--card);
   padding: 5px;
@@ -1972,6 +1952,7 @@ body {
   box-shadow: var(--shadow);
 }
 .game-mode {
+  grid-column: span 2;
   appearance: none;
   border: 0;
   background: transparent;
@@ -1985,6 +1966,7 @@ body {
   white-space: nowrap;
   transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
 }
+.game-mode:nth-child(4), .game-mode:nth-child(5) { grid-column: span 3; }
 .game-mode:active { transform: scale(0.95); }
 .game-mode.active { background: var(--green-soft); color: var(--green); }
 @media (max-width: 359px) {
@@ -2079,42 +2061,6 @@ body {
 .blank-ko { font-size: 13.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
 .blank-play-btn { min-height: 40px; padding: 0 13px; }
 .blank-choice { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: 19px; text-align: center; }
-
-/* 1분 복습 */
-.review-summary { display: flex; flex-direction: column; gap: 8px; }
-.review-pool-label { font-size: 13px; font-weight: 800; color: var(--quiet); }
-.review-pool { display: flex; flex-wrap: wrap; gap: 6px; }
-.review-pool-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--fill);
-  padding: 5px 9px;
-  border-radius: 999px;
-}
-.review-pool-chip b { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-weight: 400; font-size: 14px; color: var(--coral-dark); }
-@media (prefers-color-scheme: dark) {
-  .review-pool-chip b { color: var(--coral); }
-}
-.review-pool-more { font-size: 12.5px; font-weight: 800; color: var(--quiet); padding: 5px 4px; }
-.review-empty { background: var(--green-soft); border-radius: 16px; padding: 14px 12px; text-align: center; }
-.review-empty-title { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: 19px; color: var(--green); line-height: 1.3; }
-.review-empty-sub { font-size: 12.5px; font-weight: 600; color: var(--quiet); margin-top: 5px; line-height: 1.4; }
-.review-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 9px;
-  padding: 8px 0 2px;
-  min-height: 150px;
-}
-.review-word { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: 42px; line-height: 1.1; color: var(--text); }
 
 /* 스티커 도감 */
 .sticker-section {
@@ -2297,8 +2243,6 @@ body {
   color: #245836;
   box-shadow: 0 1px 4px rgba(40, 80, 50, 0.16);
 }
-.seg-btn[data-filter="wrong"].has-wrong { color: #C4534C; }
-.seg-btn[data-filter="wrong"].has-wrong.active { color: #C4534C; }
 .switch-bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -2405,8 +2349,6 @@ body {
   .seg-bar { background: rgba(108, 196, 106, 0.12); border-color: rgba(108, 196, 106, 0.28); }
   .seg-btn { color: var(--quiet); }
   .seg-btn.active { background: #2E2A26; color: #9FE4BA; box-shadow: none; }
-  .seg-btn[data-filter="wrong"].has-wrong,
-  .seg-btn[data-filter="wrong"].has-wrong.active { color: var(--coral); }
   .switch-bar { background: var(--card); border-color: var(--line); }
   .switch-item { color: var(--text); }
   .sw-divider { background: var(--line); }
@@ -2517,7 +2459,7 @@ body {
   .qs-opt { color: var(--quiet); }
   .qs-opt.active { background: #2E2A26; color: #9FE4BA; box-shadow: none; }
 }
-/* ===== v21: 검색 · 별표 · 망각곡선 복습 · 철자/듣기 · 백업 ===== */
+/* ===== v21: 검색 · 철자/듣기 · 백업 ===== */
 .search-bar {
   position: relative;
   display: flex;
@@ -2598,104 +2540,6 @@ body {
   vertical-align: 1px;
 }
 @media (prefers-color-scheme: dark) { .search-all-btn { color: var(--coral); } }
-
-.list-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 7px;
-  background: var(--green-soft);
-  border-radius: 13px;
-  padding: 9px 11px;
-}
-.list-action[hidden] { display: none; }
-.list-action-text { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
-.list-action-text b { color: var(--green); }
-.list-action-sub { font-weight: 600; color: var(--quiet); }
-.list-action-btn {
-  appearance: none;
-  border: 0;
-  background: var(--green);
-  color: #FFFFFF;
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.list-action-btn:active { transform: scale(0.96); }
-
-/* 별표 토글 */
-.star-btn {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 3;
-  transition: transform 120ms ease-out;
-}
-.star-btn:active { transform: scale(0.84); }
-.star-btn svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: #B9B2A8;
-  stroke-width: 1.9;
-  stroke-linejoin: round;
-  transition: fill 150ms ease-out, stroke 150ms ease-out;
-}
-.star-btn.on svg { fill: #FFC53D; stroke: #E39B00; }
-.star-btn.pop svg { animation: starPop 300ms ease-out; }
-@keyframes starPop {
-  0% { transform: scale(0.6) rotate(-14deg); }
-  60% { transform: scale(1.2) rotate(6deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-.seg-btn[data-filter="star"].has-star { color: #B77900; }
-.seg-btn[data-filter="review"].has-due { color: #C83E34; }
-
-/* 지도 탭 오늘 복습 알약 */
-.map-review-pill {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 10px;
-  border: 1.5px solid rgba(255, 255, 255, .9);
-  background: rgba(255, 255, 255, .72);
-  color: #1F3A28;
-  border-radius: 14px;
-  padding: 8px 12px;
-  min-height: 44px;
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  text-align: left;
-  transition: transform 120ms ease-out;
-}
-.map-review-pill:active { transform: scale(0.98); }
-.map-review-ico { width: 17px; height: 17px; color: #2E8B57; flex-shrink: 0; }
-.map-review-text { flex: 1; min-width: 0; }
-.map-review-go { font-size: 12px; font-weight: 800; color: #2E8B57; white-space: nowrap; }
-.map-review-pill.done .map-review-go { color: #5D7A66; }
-.map-review-pill:not(.done) { background: #FFF4EF; border-color: rgba(255, 255, 255, .95); }
-.map-review-pill:not(.done) .map-review-ico,
-.map-review-pill:not(.done) .map-review-go { color: var(--coral-dark); }
 
 /* 철자 맞추기 */
 .spell-stage {
@@ -3448,9 +3292,6 @@ body.drec-open { overflow: hidden; }
         <button class="seg-btn active" type="button" data-filter="all" role="tab" aria-selected="true">전체</button>
         <button class="seg-btn" type="button" data-filter="todo" role="tab" aria-selected="false">외울 것</button>
         <button class="seg-btn" type="button" data-filter="done" role="tab" aria-selected="false">완료</button>
-        <button class="seg-btn" type="button" data-filter="wrong" role="tab" aria-selected="false">오답 <span id="wrongCount">0</span></button>
-        <button class="seg-btn" type="button" data-filter="star" role="tab" aria-selected="false">별표 <span id="starCount">0</span></button>
-        <button class="seg-btn" type="button" data-filter="review" role="tab" aria-selected="false">복습 <span id="reviewCount">0</span></button>
       </div>
       <div class="switch-bar list-sw">
         <button class="switch-item" id="toggleHideMeaning" type="button" role="switch" aria-checked="false">
@@ -3492,7 +3333,6 @@ body.drec-open { overflow: hidden; }
       </button>
     </div>
     <div class="search-note" id="searchNote" hidden></div>
-    <div class="list-action" id="listAction" hidden></div>
     <div class="word-list" id="wordList"></div>
   </section>
 
@@ -3547,7 +3387,6 @@ body.drec-open { overflow: hidden; }
       <button class="game-mode" type="button" data-gmode="listen">듣고 맞추기</button>
       <button class="game-mode" type="button" data-gmode="match">짝 맞추기</button>
       <button class="game-mode" type="button" data-gmode="blank">예문 빈칸</button>
-      <button class="game-mode" type="button" data-gmode="review">1분 복습</button>
     </div>
 
     <div class="gview active" id="gview-quiz">
@@ -3637,7 +3476,6 @@ body.drec-open { overflow: hidden; }
       <div class="result-score" id="resScore">18 / 20</div>
       <div class="result-sub" id="resSub">단어 퀴즈 완료!</div>
       <div class="wrong-list" id="wrongList"></div>
-      <button class="btn primary wide" id="retryWrongBtn" style="display:none;">틀린 단어만 다시 도전!</button>
       <button class="btn fill wide" id="restartQuizBtn">
         처음부터 다시
       </button>
@@ -3707,7 +3545,6 @@ body.drec-open { overflow: hidden; }
         <div class="result-score" id="blankResScore">18 / 20</div>
         <div class="result-sub" id="blankResSub">예문 빈칸 완료!</div>
         <div class="wrong-list" id="blankWrongList"></div>
-        <button class="btn primary wide" id="blankRetryWrongBtn" type="button" style="display:none;">틀린 단어만 다시 도전!</button>
         <button class="btn fill wide" id="blankRestartBtn" type="button">처음부터 다시</button>
       </div>
     </div>
@@ -3769,7 +3606,6 @@ body.drec-open { overflow: hidden; }
         <div class="result-score" id="spellResScore">8 / 10</div>
         <div class="result-sub" id="spellResSub">철자 맞추기 완료!</div>
         <div class="wrong-list" id="spellWrongList"></div>
-        <button class="btn primary wide" id="spellRetryWrongBtn" type="button" style="display:none;">틀린 단어만 다시 도전!</button>
         <button class="btn fill wide" id="spellRestartBtn" type="button">처음부터 다시</button>
       </div>
     </div>
@@ -3825,55 +3661,10 @@ body.drec-open { overflow: hidden; }
         <div class="result-score" id="listenResScore">8 / 10</div>
         <div class="result-sub" id="listenResSub">듣고 맞추기 완료!</div>
         <div class="wrong-list" id="listenWrongList"></div>
-        <button class="btn primary wide" id="listenRetryWrongBtn" type="button" style="display:none;">틀린 단어만 다시 도전!</button>
         <button class="btn fill wide" id="listenRestartBtn" type="button">처음부터 다시</button>
       </div>
     </div>
 
-    <!-- 1분 집중 복습 -->
-    <div class="gview" id="gview-review">
-      <div class="quiz-box" id="reviewSetup">
-        <div class="quiz-setup-head">
-          <img class="word-buddy" id="reviewSetupBuddy" style="width:52px;height:52px;" src="" alt="">
-          <div>
-            <div class="quiz-setup-text">1분 집중 복습</div>
-            <div class="quiz-setup-sub" id="reviewSetupSub">틀린 단어만 모아 1분 동안 집중해서 풀어 봐요!</div>
-          </div>
-        </div>
-        <div class="review-summary" id="reviewSummary"></div>
-        <button class="btn primary wide" id="reviewStartBtn" type="button">1분 복습 시작!</button>
-        <button class="btn fill wide" id="reviewPracticeBtn" type="button" style="display:none;">현재 Day 랜덤 연습하기</button>
-        <button class="btn fill wide" id="reviewDueBtn" type="button" style="display:none;">오늘 복습 퀴즈로 풀기</button>
-      </div>
-      <div class="quiz-box" id="reviewRun" style="display:none;">
-        <div class="quiz-meta">
-          <span id="reviewProgress">1 / 5</span>
-          <span class="match-timer" id="reviewTimer">⏱ 1:00</span>
-          <button class="chip" id="reviewStopBtn" type="button" style="min-height:36px; padding:0 12px; box-shadow:none; background:var(--fill);">그만</button>
-        </div>
-        <div class="timer-bar"><div class="timer-fill" id="reviewTimerFill"></div></div>
-        <div class="review-stage">
-          <img class="quiz-buddy" id="reviewBuddy" src="" alt="">
-          <div class="quiz-countdown" id="reviewPhase">이 단어의 뜻은?</div>
-          <div class="review-word" id="reviewWord">name</div>
-          <div class="quiz-ipa" id="reviewIpa"></div>
-          <div class="quiz-cheer-pop" id="reviewCheerPop" role="status" aria-live="polite">
-            <span class="cheer-pop-halo" aria-hidden="true"></span>
-            <img class="cheer-pop-char" id="reviewCheerChar" src="" alt="">
-            <div class="cheer-pop-bubble" id="reviewCheerBubble">Great!</div>
-          </div>
-        </div>
-        <div class="quiz-choices" id="reviewChoices"></div>
-        <div id="reviewFeedback" style="display:none; text-align:center; font-size:15px; font-weight:700;"></div>
-      </div>
-      <div class="quiz-box" id="reviewResult" style="display:none;">
-        <div class="res-buddy-row" id="reviewResBuddy"></div>
-        <div class="result-score" id="reviewResScore">4 / 5</div>
-        <div class="result-sub" id="reviewResSub">1분 집중 복습 완료!</div>
-        <button class="btn primary wide" id="reviewAgainBtn" type="button">한 번 더 복습</button>
-        <button class="btn fill wide" id="reviewBackBtn" type="button">복습 화면으로</button>
-      </div>
-    </div>
   </section>
 
   <!-- MAP PANEL (우사기 징검다리 지도) -->
@@ -3892,11 +3683,6 @@ body.drec-open { overflow: hidden; }
       </div>
       <div class="map-gauge-track"><div class="map-gauge-fill" id="mapGaugeFill"></div></div>
       <div class="map-gauge-note" id="mapGaugeNote">첫 번째 목표 · Day 1</div>
-      <button class="map-review-pill" id="mapReviewPill" type="button">
-        <svg class="map-review-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 1.9"/></svg>
-        <span class="map-review-text" id="mapReviewText">오늘 복습 없음</span>
-        <span class="map-review-go" id="mapReviewGo">복습 완료!</span>
-      </button>
     </div>
 
     <div class="map-board" id="mapBoard">
@@ -3946,7 +3732,7 @@ body.drec-open { overflow: hidden; }
     <div class="backup-section" id="backupSection">
       <div class="backup-head">
         <div class="backup-title">기록 백업 · 복원</div>
-        <div class="backup-sub">외웠어요 · 별표 · 코인 · 스티커 · 오답 · 복습 주기를 한 줄 코드로 옮겨요.</div>
+        <div class="backup-sub">외웠어요 · 코인 · 스티커 기록을 한 줄 코드로 옮겨요.</div>
       </div>
       <div class="backup-actions">
         <button class="btn fill" id="backupCopyBtn" type="button">기록 복사하기</button>
@@ -4738,7 +4524,6 @@ function toggleDone(id) {
     localStorage.removeItem(key);
   } else {
     localStorage.setItem(key, '1');
-    wtReviewLearn(w);
     touchStreak();
     if (wtDonePaid.indexOf(w.id) === -1) {
       wtDonePaid.push(w.id);
@@ -4761,7 +4546,7 @@ function toggleDone(id) {
 // ---- v24: 현재 Day(20단어) 일괄 외움 / 해제 ----
 // · 미니앱(Pickle)에서는 confirm()이 항상 '아니오'라 버튼 자체 2단계 확인(한 번 더 누르기)으로 해제를 막는다.
 // · 개별 toggleDone과 같은 저장 키·보상 규칙: 새 단어만 wt_done_paid 1회 + 코인 1개, 새로 20/20 되면 Day 보너스 + 축하 팝업.
-// · 해제는 체크(vocab_d* 키)만 풀고 이미 준 코인·보너스·복습 시드는 회수하지 않는다(개별 해제와 동일).
+// · 해제는 체크(vocab_d* 키)만 풀고 이미 준 코인·보너스는 회수하지 않는다(개별 해제와 동일).
 const BULK_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6"/><path d="M8 12.3l2.8 2.9 5.4-6"/></svg>';
 const BULK_UNDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 9.4h9.1a5.2 5.2 0 0 1 0 10.4H8.4"/><path d="M8.3 5.3 4.3 9.4l4 4.1"/></svg>';
 let wtBulkConfirmDay = null;
@@ -4845,7 +4630,6 @@ function wtBulkToggleDay() {
   pool.forEach(w => {
     if (isDone(w)) return;
     localStorage.setItem(storageKey(w), '1');
-    wtReviewLearn(w);
     if (wtDonePaid.indexOf(w.id) === -1) newlyPaid.push(w.id);
   });
   if (newlyPaid.length) {
@@ -5120,9 +4904,6 @@ function renderList() {
   const passesFilter = (w) => {
     if (currentFilter === 'todo') return !isDone(w);
     if (currentFilter === 'done') return isDone(w);
-    if (currentFilter === 'wrong') return !!(wtWrongMap && wtWrongMap[w.id]);
-    if (currentFilter === 'star') return wtIsStar(w.id);
-    if (currentFilter === 'review') return wtReviewIsDue(w.id);
     return true;
   };
   const matchesQuery = (w) => {
@@ -5136,10 +4917,7 @@ function renderList() {
 
   let pool = baseWords;
   let scope = currentDay === 'all' ? 'all' : 'day';
-  if (currentFilter === 'review') {
-    pool = WORDS;
-    scope = 'all';
-  } else if (q && currentDay !== 'all') {
+  if (q && currentDay !== 'all') {
     const inDay = baseWords.filter(w => passesFilter(w) && matchesQuery(w));
     if (inDay.length === 0 || searchAllScope) { pool = WORDS; scope = 'all'; }
   }
@@ -5147,7 +4925,6 @@ function renderList() {
   const showDayLabels = scope === 'all';
 
   updateSearchNote(q, scope, items.length);
-  updateListAction();
   updateBulkButton();
 
   if (items.length === 0) {
@@ -5156,9 +4933,6 @@ function renderList() {
     if (q && currentFilter !== 'all') emptyMsg = `'${wtEscapeHtml(searchQuery.trim())}'에 맞는 단어가 이 목록에 없어요. 필터를 '전체'로 바꿔 보세요.`;
     else if (q) emptyMsg = `'${wtEscapeHtml(searchQuery.trim())}'에 맞는 단어를 찾지 못했어요. 다른 글자로 검색해 보세요.`;
     else if (currentFilter === 'todo') emptyMsg = '모두 외웠어요. 단어 퀴즈로 도전해 보세요.';
-    else if (currentFilter === 'wrong') emptyMsg = '틀린 단어가 없어요.';
-    else if (currentFilter === 'star') emptyMsg = (currentDay === 'all' ? '' : '이 Day에는 ') + '별표한 단어가 없어요. 카드 오른쪽 위 ☆를 눌러 보세요.';
-    else if (currentFilter === 'review') emptyMsg = '오늘 복습할 단어가 없어요. 내일 또 만나요!';
     else emptyMsg = '아직 외웠어요로 체크한 단어가 없어요.';
     list.innerHTML = `<div class="empty"><div class="empty-buddy-row">${eImgs}</div>${emptyMsg}</div>`;
     return;
@@ -5177,7 +4951,6 @@ function renderList() {
       html += `<div class="section-label"><img class="sec-buddy" src="${CHAR_IMG['kurimanju']}" alt="">Day ${w.day} · Idioms &amp; Phrases</div>`;
     }
     const done = isDone(w);
-    const starred = wtIsStar(w.id);
     const peekChar = CHAR_IMG_CUTOUT[CHARS[(parseInt(w.id, 10) - 1) % CHARS.length]] || charForWord(w.id);
     html += `
       <div class="word-item ${done ? 'done' : ''} ${playingId === w.id ? 'playing' : ''}" data-id="${w.id}">
@@ -5209,11 +4982,7 @@ function renderList() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/></svg>
             </span>
           </button>` : ''}
-          ${currentFilter === 'wrong' ? `<button class="chip wrong-clear-chip" type="button" data-clear-wrong="${w.id}">오답에서 지우기</button>` : ''}
         </div>
-        <button class="star-btn ${starred ? 'on' : ''}" type="button" data-star="${w.id}" aria-label="별표 ${starred ? '해제' : '추가'}" aria-pressed="${starred ? 'true' : 'false'}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.79L12 16.78l-5.2 2.73.99-5.79-4.21-4.1 5.82-.85z"/></svg>
-        </button>
         <span class="memo-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </div>
     `;
@@ -5251,17 +5020,6 @@ function renderList() {
 
   list.querySelectorAll('[data-check]').forEach(btn => {
     btn.addEventListener('click', () => toggleDone(btn.dataset.check));
-  });
-
-  list.querySelectorAll('[data-star]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      wtToggleStar(btn.dataset.star);
-    });
-  });
-
-  list.querySelectorAll('[data-clear-wrong]').forEach(btn => {
-    btn.addEventListener('click', () => clearWrong(btn.dataset.clearWrong));
   });
 }
 
@@ -5637,7 +5395,6 @@ function handleAnswer(btn, picked, target) {
     quizScore++;
     addCoins(2);
     touchStreak();
-    markCorrect(target);
     btn.classList.add('correct');
     fbEl.style.color = 'var(--green)';
     fbEl.textContent = `정답이에요! ${target.word} = ${target.meaning}`;
@@ -5646,7 +5403,6 @@ function handleAnswer(btn, picked, target) {
   } else {
     playWrongSfx();
     quizWrong.push(target);
-    recordWrong(target);
     btn.classList.add('wrong');
     choicesEl.querySelectorAll('button').forEach(b => {
       if (b.textContent === target.short) b.classList.add('correct');
@@ -5685,7 +5441,6 @@ function finishQuiz() {
     document.getElementById('resScore').textContent = `${quizQueue.length}개 완료`;
     document.getElementById('resSub').textContent = '이번엔 단어 퀴즈로 직접 맞혀 볼까요?';
     document.getElementById('wrongList').innerHTML = '';
-    document.getElementById('retryWrongBtn').style.display = 'none';
     return;
   }
 
@@ -5700,13 +5455,12 @@ function finishQuiz() {
     document.getElementById('resSub').textContent = `정답률 ${pct}% · 잘했어요!`;
   } else {
     rb.innerHTML = `<img class="res-buddy" src="data:image/jpeg;base64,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" alt=""><img class="res-buddy" src="data:image/jpeg;base64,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" alt="">`;
-    document.getElementById('resSub').textContent = `정답률 ${pct}% · 틀린 단어만 한 번 더 풀어 볼까요?`;
+    document.getElementById('resSub').textContent = `정답률 ${pct}% · 다시 한 번 풀어 볼까요?`;
   }
 
   const wl = document.getElementById('wrongList');
   if (quizWrong.length === 0) {
     wl.innerHTML = '';
-    document.getElementById('retryWrongBtn').style.display = 'none';
   } else {
     wl.innerHTML = quizWrong.map(w => `
       <div class="wrong-row">
@@ -5723,7 +5477,6 @@ function finishQuiz() {
     wl.querySelectorAll('[data-replay]').forEach(b => {
       b.addEventListener('click', () => playWord(b.dataset.replay));
     });
-    document.getElementById('retryWrongBtn').style.display = 'inline-flex';
   }
 }
 
@@ -5733,7 +5486,6 @@ document.getElementById('quizStopBtn').addEventListener('click', () => {
   showQuizView('setup');
 });
 document.getElementById('restartQuizBtn').addEventListener('click', () => showQuizView('setup'));
-document.getElementById('retryWrongBtn').addEventListener('click', () => startQuiz(quizWrong));
 
 // Populate static Chiikawa buddy rows (reusing embedded data URIs)
 function populateBuddyDecor() {
@@ -6204,16 +5956,13 @@ window.addEventListener('resize', () => {
 });
 
 
-// ===== v9: 스트릭·코인 배지 · 오답노트 · 짝 맞추기 · 예문 빈칸 · 1분 복습 · 스티커 도감 =====
+// ===== v9: 스트릭·코인 배지 · 짝 맞추기 · 예문 빈칸 · 스티커 도감 =====
 const WT_KEYS = {
   streak: 'wt_streak',
   coins: 'wt_coins',
-  wrong: 'wt_wrong_map',
   stickers: 'wt_stickers',
   dayBonus: 'wt_day_bonus',
-  donePaid: 'wt_done_paid',
-  star: 'wt_stars',
-  review: 'wt_review_map'
+  donePaid: 'wt_done_paid'
 };
 
 function wtReadJSON(key, fallback) {
@@ -6228,6 +5977,7 @@ function wtWriteJSON(key, val) {
 }
 function wtPad2(n) { return (n < 10 ? '0' : '') + n; }
 function wtDateStr(d) { return d.getFullYear() + '-' + wtPad2(d.getMonth() + 1) + '-' + wtPad2(d.getDate()); }
+const WT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function wtTodayStr() { return wtDateStr(new Date()); }
 function wtYesterdayStr() {
   const n = new Date();
@@ -6332,60 +6082,6 @@ function renderStreakAndCoins(streakBump, coinBump) {
   }
 }
 
-// ---- 자동 오답노트 ----
-let wtWrongMap = (function () {
-  const m = wtReadJSON(WT_KEYS.wrong, {});
-  const out = {};
-  if (m && typeof m === 'object') {
-    Object.keys(m).forEach(k => {
-      const n = Number(m[k]);
-      if (n > 0) out[k] = n;
-    });
-  }
-  return out;
-})();
-
-function wtSaveWrong() { wtWriteJSON(WT_KEYS.wrong, wtWrongMap); }
-function wtWrongCount() { return Object.keys(wtWrongMap).length; }
-function wtWrongWords() {
-  return Object.keys(wtWrongMap).map(id => WORDS.find(w => w.id === id)).filter(Boolean);
-}
-
-function recordWrong(w) {
-  if (!w || !w.id) return;
-  wtReviewSchedule(w, false);
-  wtWrongMap[w.id] = (Number(wtWrongMap[w.id]) || 0) + 1;
-  wtSaveWrong();
-  renderWrongChip();
-  if (currentFilter === 'wrong') renderList();
-}
-
-function markCorrect(w) {
-  if (!w || !w.id) return;
-  wtReviewSchedule(w, true);
-  if (wtWrongMap[w.id]) {
-    delete wtWrongMap[w.id];
-    wtSaveWrong();
-    renderWrongChip();
-    if (currentFilter === 'wrong') renderList();
-  }
-}
-
-function clearWrong(id) {
-  if (!wtWrongMap[id]) return;
-  delete wtWrongMap[id];
-  wtSaveWrong();
-  renderWrongChip();
-  if (currentFilter === 'wrong') renderList();
-}
-
-function renderWrongChip() {
-  const el = document.getElementById('wrongCount');
-  if (el) el.textContent = wtWrongCount();
-  const chip = document.querySelector('#filterChips .seg-btn[data-filter="wrong"]');
-  if (chip) chip.classList.toggle('has-wrong', wtWrongCount() > 0);
-}
-
 // ---- 외웠어요 최초 1회 코인 / Day 완주 보너스 (소급·중복 지급 없음) ----
 let wtDonePaid = (function () {
   const raw = localStorage.getItem(WT_KEYS.donePaid);
@@ -6434,7 +6130,7 @@ function wtCurrentDayPool() {
   return base.length ? base : WORDS;
 }
 
-const WT_GVIEWS = { quiz: 'gview-quiz', spell: 'gview-spell', listen: 'gview-listen', match: 'gview-match', blank: 'gview-blank', review: 'gview-review' };
+const WT_GVIEWS = { quiz: 'gview-quiz', spell: 'gview-spell', listen: 'gview-listen', match: 'gview-match', blank: 'gview-blank' };
 let wtGameMode = 'quiz';
 
 function refreshGameSetups() {
@@ -6450,8 +6146,6 @@ function refreshGameSetups() {
   if (mBuddy) mBuddy.src = dayBuddy;
   const bBuddy = document.getElementById('blankSetupBuddy');
   if (bBuddy) bBuddy.src = CHAR_IMG[DAY_BUDDY[currentDay] || 'usagi'];
-  const rBuddy = document.getElementById('reviewSetupBuddy');
-  if (rBuddy) rBuddy.src = CHAR_IMG_CUTOUT['hachiware'] || CHAR_IMG['hachiware'];
   const mc = document.getElementById('matchCheer');
   if (mc && !mc.innerHTML) mc.innerHTML = shuffle(CHARS).slice(0, 3).map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
   const bc = document.getElementById('blankCheer');
@@ -6468,7 +6162,6 @@ function refreshGameSetups() {
   if (sc && !sc.innerHTML) sc.innerHTML = shuffle(CHARS).slice(0, 4).map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
   const lc = document.getElementById('listenCheer');
   if (lc && !lc.innerHTML) lc.innerHTML = shuffle(CHARS).slice(0, 3).map(k => `<img src="${CHAR_IMG[k]}" alt="">`).join('');
-  renderReviewSetup();
 }
 
 function stopAllGameTimers() {
@@ -6477,7 +6170,6 @@ function stopAllGameTimers() {
   stopListenTimer();
   stopMatchTimer();
   stopBlankTimer();
-  stopReviewTimer();
 }
 
 function switchGameMode(mode) {
@@ -6493,7 +6185,6 @@ function switchGameMode(mode) {
   if (mode === 'listen') showListenView('setup');
   if (mode === 'match') { wtMatchShow('setup'); }
   if (mode === 'blank') { showBlankView('setup'); }
-  if (mode === 'review') { showReviewView('setup'); }
   refreshGameSetups();
 }
 
@@ -6770,7 +6461,6 @@ function wtBlankAnswer(btn, picked, q) {
     btn.classList.add('correct');
     addCoins(2);
     touchStreak();
-    markCorrect(q.w);
     fb.style.color = 'var(--green)';
     fb.textContent = `정답이에요! ${q.w.word} = ${q.w.meaning}`;
     document.getElementById('blankBuddy').src = CHAR_IMG[HAPPY_CHARS[wtBlank.score % HAPPY_CHARS.length]];
@@ -6779,7 +6469,6 @@ function wtBlankAnswer(btn, picked, q) {
   } else {
     playWrongSfx();
     wtBlank.wrong.push(q.w);
-    recordWrong(q.w);
     btn.classList.add('wrong');
     ch.querySelectorAll('button').forEach(b => { if (b.dataset.wid === q.w.id) b.classList.add('correct'); });
     fb.style.color = 'var(--red)';
@@ -6810,12 +6499,11 @@ function finishBlank() {
     document.getElementById('blankResSub').textContent = `정답률 ${pct}% · 잘했어요!`;
   } else {
     rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['chiikawa']}" alt="">`;
-    document.getElementById('blankResSub').textContent = `정답률 ${pct}% · 틀린 단어만 한 번 더 풀어 볼까요?`;
+    document.getElementById('blankResSub').textContent = `정답률 ${pct}% · 다시 한 번 풀어 볼까요?`;
   }
   const wl = document.getElementById('blankWrongList');
   if (wtBlank.wrong.length === 0) {
     wl.innerHTML = '';
-    document.getElementById('blankRetryWrongBtn').style.display = 'none';
   } else {
     wl.innerHTML = wtBlank.wrong.map(w => `
       <div class="wrong-row">
@@ -6832,190 +6520,7 @@ function finishBlank() {
     wl.querySelectorAll('[data-blank-replay]').forEach(b => {
       b.addEventListener('click', () => playWord(b.dataset.blankReplay));
     });
-    document.getElementById('blankRetryWrongBtn').style.display = 'inline-flex';
   }
-}
-
-// ---- 1분 집중 복습 (Review Dojo) ----
-const REVIEW_SECONDS = 60;
-let wtReview = {
-  active: false, practice: false, queue: [], idx: 0, score: 0, wrong: [],
-  endAt: 0, raf: null, nextTimer: null, answered: false, total: 0
-};
-
-function showReviewView(view) {
-  const setupEl = document.getElementById('reviewSetup');
-  const runEl = document.getElementById('reviewRun');
-  const resEl = document.getElementById('reviewResult');
-  if (setupEl) setupEl.style.display = view === 'setup' ? 'flex' : 'none';
-  if (runEl) runEl.style.display = view === 'run' ? 'flex' : 'none';
-  if (resEl) resEl.style.display = view === 'result' ? 'flex' : 'none';
-}
-
-function renderReviewSetup() {
-  const sum = document.getElementById('reviewSummary');
-  const startBtn = document.getElementById('reviewStartBtn');
-  const pracBtn = document.getElementById('reviewPracticeBtn');
-  const sub = document.getElementById('reviewSetupSub');
-  if (!sum || !startBtn || !pracBtn) return;
-  renderReviewBadges();
-  const wrongWords = wtWrongWords();
-  if (wrongWords.length === 0) {
-    sum.innerHTML = `<div class="review-empty"><div class="review-empty-title">틀린 단어가 없어요! 완벽해요 🎉</div><div class="review-empty-sub">지금은 현재 Day 단어로 랜덤 연습을 해 볼 수 있어요.</div></div>`;
-    startBtn.disabled = true;
-    startBtn.textContent = '복습할 오답이 없어요';
-    pracBtn.style.display = 'inline-flex';
-    if (sub) sub.textContent = '오답노트가 비어 있어요. 현재 Day 단어로 가볍게 연습해 봐요!';
-  } else {
-    sum.innerHTML = `<div class="review-pool-label">오답노트 ${wrongWords.length}개 · 1분 동안 집중 복습!</div><div class="review-pool">` +
-      wrongWords.slice(0, 12).map(w => `<span class="review-pool-chip"><b>${wtEscapeHtml(w.word)}</b> ${wtEscapeHtml(w.short)}</span>`).join('') +
-      (wrongWords.length > 12 ? `<span class="review-pool-more">+${wrongWords.length - 12}</span>` : '') +
-      `</div>`;
-    startBtn.disabled = false;
-    startBtn.textContent = '1분 복습 시작! (' + wrongWords.length + '개)';
-    pracBtn.style.display = 'none';
-    if (sub) sub.textContent = '틀린 단어만 모아 1분 동안 집중해서 풀어 봐요!';
-  }
-}
-
-function startReview(practice) {
-  stopAllGameTimers();
-  const pool = practice ? shuffle(wtCurrentDayPool()).slice(0, 20) : shuffle(wtWrongWords());
-  if (!pool.length) {
-    showReviewView('setup');
-    renderReviewSetup();
-    return;
-  }
-  wtReview.active = true;
-  wtReview.practice = !!practice;
-  wtReview.queue = pool;
-  wtReview.total = pool.length;
-  wtReview.idx = 0;
-  wtReview.score = 0;
-  wtReview.wrong = [];
-  wtReview.answered = false;
-  wtReview.endAt = performance.now() + REVIEW_SECONDS * 1000;
-  showReviewView('run');
-  wtReviewShow();
-  wtReviewTick();
-}
-
-function wtReviewShow() {
-  if (!wtReview.active) return;
-  if (wtReview.idx >= wtReview.queue.length) {
-    finishReview('done');
-    return;
-  }
-  const w = wtReview.queue[wtReview.idx];
-  wtReview.answered = false;
-  document.getElementById('reviewProgress').textContent = (wtReview.idx + 1) + ' / ' + wtReview.total;
-  document.getElementById('reviewWord').textContent = w.word;
-  document.getElementById('reviewIpa').textContent = w.ipa || '';
-  document.getElementById('reviewBuddy').src = charForWord(w.id);
-  document.getElementById('reviewPhase').textContent = '이 단어의 뜻은?';
-  const rcp = document.getElementById('reviewCheerPop');
-  if (rcp) rcp.classList.remove('show');
-  const fb = document.getElementById('reviewFeedback');
-  fb.style.display = 'none';
-  fb.textContent = '';
-
-  const others = shuffle(WORDS.filter(x => x.id !== w.id)).slice(0, 3);
-  const opts = shuffle([w].concat(others));
-  const ch = document.getElementById('reviewChoices');
-  ch.style.display = 'grid';
-  ch.innerHTML = '';
-  opts.forEach(opt => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.type = 'button';
-    btn.textContent = opt.short;
-    btn.dataset.wid = opt.id;
-    btn.addEventListener('click', () => wtReviewAnswer(btn, opt, w));
-    ch.appendChild(btn);
-  });
-  playWord(w.id);
-}
-
-function wtReviewAnswer(btn, picked, target) {
-  if (!wtReview.active || wtReview.answered) return;
-  wtReview.answered = true;
-  const ch = document.getElementById('reviewChoices');
-  ch.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const fb = document.getElementById('reviewFeedback');
-  const ok = picked.id === target.id;
-  if (ok) {
-    playCorrectSfx();
-    wtReview.score++;
-    btn.classList.add('correct');
-    addCoins(2);
-    touchStreak();
-    markCorrect(target);
-    fb.style.color = 'var(--green)';
-    fb.textContent = `정답이에요! ${target.word} = ${target.meaning}`;
-    document.getElementById('reviewBuddy').src = CHAR_IMG[HAPPY_CHARS[wtReview.score % HAPPY_CHARS.length]];
-    document.getElementById('reviewPhase').textContent = 'Great! 정답이에요!';
-    showCheerPop('reviewCheerPop', 'reviewCheerChar', 'reviewCheerBubble');
-  } else {
-    playWrongSfx();
-    wtReview.wrong.push(target);
-    recordWrong(target);
-    btn.classList.add('wrong');
-    ch.querySelectorAll('button').forEach(b => { if (b.dataset.wid === target.id) b.classList.add('correct'); });
-    fb.style.color = 'var(--red)';
-    fb.textContent = `아까워요! ${target.word} = ${target.meaning}`;
-  }
-  fb.style.display = 'block';
-  wtReview.nextTimer = setTimeout(() => {
-    wtReview.nextTimer = null;
-    wtReview.idx++;
-    wtReviewShow();
-  }, ok ? 900 : 1400);
-}
-
-function wtReviewTick() {
-  if (!wtReview.active) return;
-  const remain = Math.max(0, (wtReview.endAt - performance.now()) / 1000);
-  const fill = document.getElementById('reviewTimerFill');
-  if (fill) {
-    fill.style.transform = 'scaleX(' + (remain / REVIEW_SECONDS).toFixed(4) + ')';
-    fill.classList.toggle('warn', remain <= 30 && remain > 12);
-    fill.classList.toggle('danger', remain <= 12);
-  }
-  const t = document.getElementById('reviewTimer');
-  if (t) {
-    const whole = Math.ceil(remain);
-    t.textContent = '⏱ ' + Math.floor(whole / 60) + ':' + wtPad2(whole % 60);
-  }
-  if (remain <= 0) {
-    finishReview('time');
-    return;
-  }
-  wtReview.raf = requestAnimationFrame(wtReviewTick);
-}
-
-function stopReviewTimer() {
-  wtReview.active = false;
-  if (wtReview.raf) {
-    cancelAnimationFrame(wtReview.raf);
-    wtReview.raf = null;
-  }
-  if (wtReview.nextTimer) {
-    clearTimeout(wtReview.nextTimer);
-    wtReview.nextTimer = null;
-  }
-  const rcp = document.getElementById('reviewCheerPop');
-  if (rcp) rcp.classList.remove('show');
-}
-
-function finishReview(reason) {
-  stopReviewTimer();
-  showReviewView('result');
-  const left = wtWrongCount();
-  document.getElementById('reviewResScore').textContent = wtReview.score + ' / ' + wtReview.total;
-  document.getElementById('reviewResSub').textContent = (reason === 'time' ? '1분 종료! ' : '복습 완료! ') + '오답노트에 ' + left + '개 남았어요.';
-  const rb = document.getElementById('reviewResBuddy');
-  rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG[wtReview.wrong.length === 0 && wtReview.score > 0 ? 'usagi' : 'chiikawa']}" alt="">`;
-  renderReviewSetup();
 }
 
 // ---- 코인 & 치이카와 스티커 도감 ----
@@ -7132,139 +6637,12 @@ function gridQuerySticker(key) {
   return grid ? grid.querySelector('.sticker-card[data-sticker="' + key + '"]') : null;
 }
 
-// ===== v21: 철자·듣기 퀴즈 · 검색 · 별표 · 망각곡선 복습 · 기록 백업 =====
+// ===== v21: 철자·듣기 퀴즈 · 검색 · 기록 백업 =====
 let searchQuery = '';
 let searchAllScope = false;
 
-/* ---------- 별표(즐겨찾기) ---------- */
-let wtStars = (function () {
-  const a = wtReadJSON(WT_KEYS.star, []);
-  const out = [];
-  if (Array.isArray(a)) {
-    a.forEach(id => {
-      const s = String(id);
-      if (out.indexOf(s) === -1 && WORDS.some(w => w.id === s)) out.push(s);
-    });
-  }
-  return out;
-})();
-function wtSaveStars() { wtWriteJSON(WT_KEYS.star, wtStars); }
-function wtIsStar(id) { return wtStars.indexOf(String(id)) !== -1; }
-function renderStarBadges() {
-  const el = document.getElementById('starCount');
-  if (el) el.textContent = wtStars.length;
-  const chip = document.querySelector('#filterChips .seg-btn[data-filter="star"]');
-  if (chip) chip.classList.toggle('has-star', wtStars.length > 0);
-}
-function wtToggleStar(id) {
-  id = String(id);
-  const w = WORDS.find(x => x.id === id);
-  if (!w) return;
-  const i = wtStars.indexOf(id);
-  if (i === -1) wtStars.push(id); else wtStars.splice(i, 1);
-  wtSaveStars();
-  renderStarBadges();
-  if (currentFilter === 'star') { renderList(); return; }
-  document.querySelectorAll('[data-star="' + id + '"]').forEach(btn => {
-    const on = wtIsStar(id);
-    btn.classList.toggle('on', on);
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
-  });
-}
-
-/* ---------- 망각곡선 자동 복습 (1 · 3 · 7 · 14 · 30일) ---------- */
-const WT_REVIEW_GAPS = [0, 1, 3, 7, 14, 30];
-const WT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-function wtDateAdd(dateStr, days) {
-  const p = String(dateStr).split('-').map(Number);
-  const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
-  d.setDate(d.getDate() + days);
-  return wtDateStr(d);
-}
-let wtReviewMap = (function () {
-  const raw = wtReadJSON(WT_KEYS.review, null);
-  const out = {};
-  if (raw && typeof raw === 'object') {
-    Object.keys(raw).forEach(k => {
-      const e = raw[k];
-      if (!e || typeof e !== 'object') return;
-      if (!WT_DATE_RE.test(String(e.due || ''))) return;
-      out[k] = {
-        stage: Math.max(0, Math.min(5, parseInt(e.stage, 10) || 0)),
-        due: String(e.due),
-        last: WT_DATE_RE.test(String(e.last || '')) ? String(e.last) : ''
-      };
-    });
-  } else if (raw === null) {
-    // v21 첫 실행: 이미 '외웠어요' 체크된 단어는 내일(+1일) 복습으로 조용히 시드
-    const today = wtTodayStr();
-    const tomorrow = wtDateAdd(today, 1);
-    WORDS.forEach(w => {
-      try { if (localStorage.getItem(storageKey(w)) === '1') out[w.id] = { stage: 1, due: tomorrow, last: today }; } catch (e) {}
-    });
-    try { localStorage.setItem(WT_KEYS.review, JSON.stringify(out)); } catch (e) {}
-  }
-  return out;
-})();
-function wtSaveReview() { wtWriteJSON(WT_KEYS.review, wtReviewMap); }
-function wtReviewIsDue(id) {
-  const e = wtReviewMap[String(id)];
-  return !!(e && e.due <= wtTodayStr());
-}
-function wtReviewDueWords() {
-  const today = wtTodayStr();
-  return WORDS.filter(w => { const e = wtReviewMap[w.id]; return !!(e && e.due <= today); });
-}
-function wtReviewDueCount() { return wtReviewDueWords().length; }
-function wtReviewSchedule(w, correct) {
-  if (!w || !w.id) return;
-  const today = wtTodayStr();
-  const cur = wtReviewMap[w.id];
-  if (correct) {
-    if (!cur) {
-      wtReviewMap[w.id] = { stage: 1, due: wtDateAdd(today, 1), last: today };
-    } else if (cur.due <= today) {
-      const next = Math.min(5, (cur.stage || 0) + 1);
-      wtReviewMap[w.id] = { stage: next, due: wtDateAdd(today, WT_REVIEW_GAPS[next]), last: today };
-    }
-  } else {
-    wtReviewMap[w.id] = { stage: 0, due: wtDateAdd(today, 1), last: today };
-  }
-  wtSaveReview();
-  renderReviewBadges();
-}
-function wtReviewLearn(w) {
-  if (!w || !w.id) return;
-  const cur = wtReviewMap[w.id];
-  if (!cur || cur.stage === 0) {
-    const today = wtTodayStr();
-    wtReviewMap[w.id] = { stage: 1, due: wtDateAdd(today, 1), last: today };
-    wtSaveReview();
-    renderReviewBadges();
-  }
-}
-function renderReviewBadges() {
-  const n = wtReviewDueWords().length;
-  const rc = document.getElementById('reviewCount');
-  if (rc) rc.textContent = n;
-  const chip = document.querySelector('#filterChips .seg-btn[data-filter="review"]');
-  if (chip) chip.classList.toggle('has-due', n > 0);
-  const txt = document.getElementById('mapReviewText');
-  if (txt) txt.textContent = n > 0 ? ('오늘 복습 ' + n + '개') : '오늘 복습 없음';
-  const go = document.getElementById('mapReviewGo');
-  if (go) go.textContent = n > 0 ? '단어장에서 보기' : '복습 완료!';
-  const pill = document.getElementById('mapReviewPill');
-  if (pill) pill.classList.toggle('done', n === 0);
-  const dueBtn = document.getElementById('reviewDueBtn');
-  if (dueBtn) {
-    if (n > 0) { dueBtn.style.display = 'inline-flex'; dueBtn.textContent = '오늘 복습 ' + n + '개 퀴즈로 풀기'; }
-    else dueBtn.style.display = 'none';
-  }
-}
-
 /* ---------- 검색 · 목록 안내 ---------- */
-const WT_FILTER_LABEL = { all: '', todo: '외울 것', done: '완료', wrong: '오답', star: '별표', review: '오늘 복습' };
+const WT_FILTER_LABEL = { all: '', todo: '외울 것', done: '완료' };
 function wtSetFilter(filter) {
   currentFilter = filter;
   document.querySelectorAll('#filterChips .seg-btn').forEach(c => {
@@ -7280,9 +6658,7 @@ function updateSearchNote(q, scope, count) {
   if (!q) { note.hidden = true; note.innerHTML = ''; return; }
   const rawQ = wtEscapeHtml(searchQuery.trim());
   let text;
-  if (currentFilter === 'review') {
-    text = `오늘 복습 단어 중 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>`;
-  } else if (scope === 'all' && currentDay !== 'all' && !searchAllScope) {
+  if (scope === 'all' && currentDay !== 'all' && !searchAllScope) {
     text = `Day ${wtEscapeHtml(currentDay)}에는 없어서 <b>전체 600단어</b>에서 찾은 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>예요.`;
   } else if (scope === 'all') {
     text = `전체 600단어에서 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>`;
@@ -7294,23 +6670,6 @@ function updateSearchNote(q, scope, count) {
   note.innerHTML = text;
   note.hidden = false;
 }
-function updateListAction() {
-  const el = document.getElementById('listAction');
-  if (!el) return;
-  let html = '';
-  if (currentFilter === 'star') {
-    const dayStars = (currentDay === 'all' ? WORDS : getDayWords()).filter(w => wtIsStar(w.id)).length;
-    html = `<span class="list-action-text">별표 단어 <b>${wtStars.length}개</b>` + (currentDay === 'all' ? '' : ` <span class="list-action-sub">· 이 Day ${dayStars}개</span>`) + `</span>`;
-    if (wtStars.length) html += `<button class="list-action-btn" type="button" data-list-quiz="star">별표 단어 퀴즈로 풀기</button>`;
-  } else if (currentFilter === 'review') {
-    const n = wtReviewDueWords().length;
-    html = `<span class="list-action-text">오늘 복습 <b>${n}개</b>${n ? '' : ' · 모두 끝났어요'}</span>`;
-    if (n) html += `<button class="list-action-btn" type="button" data-list-quiz="review">오늘 복습 퀴즈로 풀기</button>`;
-  }
-  el.hidden = !html;
-  el.innerHTML = html;
-}
-
 /* ---------- 철자 맞추기 (알파벳 블록) ---------- */
 let wtSpellCount = 10;
 function wtSpellAnswer(word) {
@@ -7513,7 +6872,6 @@ function wtSpellCheck() {
       wtSpell.score++;
       addCoins(2);
       touchStreak();
-      markCorrect(w);
       document.getElementById('spellBuddy').src = CHAR_IMG[HAPPY_CHARS[wtSpell.score % HAPPY_CHARS.length]];
       showCheerPop('spellCheerPop', 'spellCheerChar', 'spellCheerBubble');
       wtSpell.cheerActive = true;
@@ -7532,7 +6890,6 @@ function wtSpellCheck() {
     if (!wtSpell.wrongLogged) {
       wtSpell.wrongLogged = true;
       wtSpell.wrong.push(w);
-      recordWrong(w);
     }
     document.getElementById('spellBuddy').src = CHAR_IMG[CHEER_CHARS[wtSpell.wrong.length % CHEER_CHARS.length]];
     fb.style.color = 'var(--red)';
@@ -7597,12 +6954,11 @@ function finishSpell() {
     document.getElementById('spellResSub').textContent = `정답률 ${pct}% · 잘했어요!`;
   } else {
     rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['chiikawa']}" alt="">`;
-    document.getElementById('spellResSub').textContent = `정답률 ${pct}% · 틀린 단어만 한 번 더 풀어 볼까요?`;
+    document.getElementById('spellResSub').textContent = `정답률 ${pct}% · 다시 한 번 풀어 볼까요?`;
   }
   const wl = document.getElementById('spellWrongList');
   if (!wtSpell.wrong.length) {
     wl.innerHTML = '';
-    document.getElementById('spellRetryWrongBtn').style.display = 'none';
   } else {
     wl.innerHTML = wtSpell.wrong.map(w => `
       <div class="wrong-row">
@@ -7619,7 +6975,6 @@ function finishSpell() {
     wl.querySelectorAll('[data-spell-replay]').forEach(b => {
       b.addEventListener('click', () => playWord(b.dataset.spellReplay));
     });
-    document.getElementById('spellRetryWrongBtn').style.display = 'inline-flex';
   }
 }
 
@@ -7724,7 +7079,6 @@ function wtListenAnswer(btn, picked, w) {
     btn.classList.add('correct');
     addCoins(2);
     touchStreak();
-    markCorrect(w);
     fb.style.color = 'var(--green)';
     fb.textContent = `정답이에요! ${w.word} = ${w.meaning}`;
     document.getElementById('listenBuddy').src = CHAR_IMG[HAPPY_CHARS[wtListen.score % HAPPY_CHARS.length]];
@@ -7733,7 +7087,6 @@ function wtListenAnswer(btn, picked, w) {
   } else {
     playWrongSfx();
     wtListen.wrong.push(w);
-    recordWrong(w);
     btn.classList.add('wrong');
     ch.querySelectorAll('button').forEach(b => { if (b.dataset.wid === w.id) b.classList.add('correct'); });
     fb.style.color = 'var(--red)';
@@ -7760,12 +7113,11 @@ function finishListen() {
     document.getElementById('listenResSub').textContent = `정답률 ${pct}% · 잘했어요!`;
   } else {
     rb.innerHTML = `<img class="res-buddy" src="${CHAR_IMG['chiikawa']}" alt="">`;
-    document.getElementById('listenResSub').textContent = `정답률 ${pct}% · 틀린 단어만 한 번 더 풀어 볼까요?`;
+    document.getElementById('listenResSub').textContent = `정답률 ${pct}% · 다시 한 번 풀어 볼까요?`;
   }
   const wl = document.getElementById('listenWrongList');
   if (!wtListen.wrong.length) {
     wl.innerHTML = '';
-    document.getElementById('listenRetryWrongBtn').style.display = 'none';
   } else {
     wl.innerHTML = wtListen.wrong.map(w => `
       <div class="wrong-row">
@@ -7782,7 +7134,6 @@ function finishListen() {
     wl.querySelectorAll('[data-listen-replay]').forEach(b => {
       b.addEventListener('click', () => playWord(b.dataset.listenReplay));
     });
-    document.getElementById('listenRetryWrongBtn').style.display = 'inline-flex';
   }
 }
 
@@ -7805,8 +7156,8 @@ function wtBackupPayload() {
   WORDS.forEach(w => { try { if (localStorage.getItem(storageKey(w)) === '1') done.push(w.id); } catch (e) {} });
   return {
     app: 'wordtime', v: 21, savedAt: new Date().toISOString(),
-    done: done, streak: wtStreak, coins: wtCoins, wrong: wtWrongMap, stickers: wtStickers,
-    dayBonus: wtDayBonus, donePaid: wtDonePaid, stars: wtStars, review: wtReviewMap
+    done: done, streak: wtStreak, coins: wtCoins, stickers: wtStickers,
+    dayBonus: wtDayBonus, donePaid: wtDonePaid
   };
 }
 function wtBackupCode() { return WT_BACKUP_PREFIX + wtB64Encode(JSON.stringify(wtBackupPayload())); }
@@ -7871,28 +7222,14 @@ function wtParseBackup(raw) {
     cleanStreak.best = Math.max(0, Math.min(100000, parseInt(obj.streak.best, 10) || 0));
   }
   const coins = Math.max(0, Math.min(100000, parseInt(obj.coins, 10) || 0));
-  const wrong = {};
-  if (obj.wrong && typeof obj.wrong === 'object') {
-    Object.keys(obj.wrong).forEach(k => { if (idSet[k]) { const n = parseInt(obj.wrong[k], 10) || 0; if (n > 0) wrong[k] = Math.min(9999, n); } });
-  }
   const stickers = [];
   if (Array.isArray(obj.stickers)) obj.stickers.forEach(k => { if (WT_STICKERS.some(st => st.key === k) && stickers.indexOf(k) === -1) stickers.push(k); });
   const dayBonus = [];
   if (Array.isArray(obj.dayBonus)) obj.dayBonus.forEach(k => { const s2 = String(k); const n2 = parseInt(s2, 10); if ((s2 === 'all' || (n2 >= 1 && n2 <= 30)) && dayBonus.indexOf(s2) === -1) dayBonus.push(s2); });
   const donePaid = cleanIds(obj.donePaid);
-  const stars = cleanIds(obj.stars);
   const done = cleanIds(obj.done);
-  const review = {};
-  if (obj.review && typeof obj.review === 'object') {
-    Object.keys(obj.review).forEach(k => {
-      if (!idSet[k]) return;
-      const e = obj.review[k];
-      if (!e || typeof e !== 'object' || !dateOk(e.due)) return;
-      review[k] = { stage: Math.max(0, Math.min(5, parseInt(e.stage, 10) || 0)), due: e.due, last: dateOk(e.last) ? e.last : '' };
-    });
-  }
-  const data = { done: done, streak: cleanStreak, coins: coins, wrong: wrong, stickers: stickers, dayBonus: dayBonus, donePaid: donePaid, stars: stars, review: review };
-  const hasAny = done.length || stars.length || coins > 0 || Object.keys(wrong).length || stickers.length || Object.keys(review).length || cleanStreak.count > 0;
+  const data = { done: done, streak: cleanStreak, coins: coins, stickers: stickers, dayBonus: dayBonus, donePaid: donePaid };
+  const hasAny = done.length || coins > 0 || stickers.length || cleanStreak.count > 0;
   if (!hasAny) return { ok: false, msg: '코드 안에 불러올 기록이 없어요. WORD TIME에서 복사한 코드인지 확인해 주세요.' };
   return { ok: true, data: data };
 }
@@ -7902,30 +7239,21 @@ function wtApplyBackup(data) {
     data.done.forEach(id => { const w = WORDS.find(x => x.id === id); if (w) { try { localStorage.setItem(storageKey(w), '1'); } catch (e) {} } });
     localStorage.setItem(WT_KEYS.streak, JSON.stringify(data.streak));
     localStorage.setItem(WT_KEYS.coins, String(data.coins));
-    localStorage.setItem(WT_KEYS.wrong, JSON.stringify(data.wrong));
     localStorage.setItem(WT_KEYS.stickers, JSON.stringify(data.stickers));
     localStorage.setItem(WT_KEYS.dayBonus, JSON.stringify(data.dayBonus));
     localStorage.setItem(WT_KEYS.donePaid, JSON.stringify(data.donePaid));
-    localStorage.setItem(WT_KEYS.star, JSON.stringify(data.stars));
-    localStorage.setItem(WT_KEYS.review, JSON.stringify(data.review));
   } catch (e) {}
   wtStreak = data.streak;
   wtCoins = data.coins;
-  wtWrongMap = data.wrong;
   wtStickers = data.stickers;
   wtDayBonus = data.dayBonus;
   wtDonePaid = data.donePaid;
-  wtStars = data.stars;
-  wtReviewMap = data.review;
   updateProgress();
   renderList();
   renderFlashcard();
   renderMap();
   renderStreakAndCoins();
-  renderWrongChip();
   renderStickers();
-  renderStarBadges();
-  renderReviewBadges();
   refreshGameSetups();
 }
 let wtBackupPending = null;
@@ -7948,7 +7276,6 @@ document.querySelectorAll('#listenCountChips .qs-opt').forEach(c => {
 document.getElementById('spellStartBtn').addEventListener('click', () => startSpell());
 document.getElementById('spellStopBtn').addEventListener('click', () => { stopSpellTimer(); showSpellView('setup'); refreshGameSetups(); });
 document.getElementById('spellRestartBtn').addEventListener('click', () => { showSpellView('setup'); refreshGameSetups(); });
-document.getElementById('spellRetryWrongBtn').addEventListener('click', () => { if (wtSpell.wrong.length) startSpell(wtSpell.wrong.slice()); });
 document.getElementById('spellListenBtn').addEventListener('click', () => wtSpellPlay(1.0));
 document.getElementById('spellSlowBtn').addEventListener('click', () => wtSpellPlay(0.8));
 document.getElementById('spellHintBtn').addEventListener('click', wtSpellHint);
@@ -7977,7 +7304,6 @@ document.getElementById('spellStage').addEventListener('click', (e) => {
 document.getElementById('listenStartBtn').addEventListener('click', () => startListen());
 document.getElementById('listenStopBtn').addEventListener('click', () => { stopListenTimer(); showListenView('setup'); refreshGameSetups(); });
 document.getElementById('listenRestartBtn').addEventListener('click', () => { showListenView('setup'); refreshGameSetups(); });
-document.getElementById('listenRetryWrongBtn').addEventListener('click', () => { if (wtListen.wrong.length) startListen(wtListen.wrong.slice()); });
 document.getElementById('listenPlayBtn').addEventListener('click', () => wtListenPlay(1.0));
 document.getElementById('listenSlowBtn').addEventListener('click', () => wtListenPlay(0.8));
 document.getElementById('listenStage').addEventListener('click', (e) => {
@@ -8051,42 +7377,6 @@ if (searchNoteEl) {
     renderList();
   });
 }
-const listActionEl = document.getElementById('listAction');
-if (listActionEl) {
-  listActionEl.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('[data-list-quiz]') : null;
-    if (!btn) return;
-    let pool = [];
-    if (btn.dataset.listQuiz === 'star') {
-      pool = (currentDay === 'all' ? WORDS : getDayWords()).filter(w => wtIsStar(w.id));
-      if (!pool.length) pool = WORDS.filter(w => wtIsStar(w.id));
-    } else if (btn.dataset.listQuiz === 'review') {
-      pool = wtReviewDueWords();
-    }
-    if (!pool.length) return;
-    switchTab('quiz');
-    switchGameMode('quiz');
-    startQuiz(pool.slice());
-  });
-}
-const mapReviewPillEl = document.getElementById('mapReviewPill');
-if (mapReviewPillEl) {
-  mapReviewPillEl.addEventListener('click', () => {
-    if (!wtReviewDueWords().length) return;
-    wtSetFilter('review');
-    switchTab('list');
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  });
-}
-const reviewDueBtnEl = document.getElementById('reviewDueBtn');
-if (reviewDueBtnEl) {
-  reviewDueBtnEl.addEventListener('click', () => {
-    const pool = wtReviewDueWords();
-    if (!pool.length) return;
-    switchGameMode('quiz');
-    startQuiz(pool.slice());
-  });
-}
 const backupCopyBtnEl = document.getElementById('backupCopyBtn');
 if (backupCopyBtnEl) backupCopyBtnEl.addEventListener('click', wtBackupCopy);
 const backupCopyAgainBtnEl = document.getElementById('backupCopyAgainBtn');
@@ -8121,7 +7411,7 @@ if (backupCheckBtnEl) {
     wtBackupPending = res.data;
     const d = res.data;
     const txt = document.getElementById('backupConfirmText');
-    if (txt) txt.textContent = `외웠어요 ${d.done.length}개 · 별표 ${d.stars.length}개 · 코인 ${d.coins}개 · 스티커 ${d.stickers.length}명 · 복습 ${Object.keys(d.review).length}개를 불러와요. 지금 기기 기록을 이 코드로 덮어쓸까요?`;
+    if (txt) txt.textContent = `외웠어요 ${d.done.length}개 · 코인 ${d.coins}개 · 스티커 ${d.stickers.length}명을 불러와요. 지금 기기 기록을 이 코드로 덮어쓸까요?`;
     if (row) row.hidden = false;
     wtBackupMsg('');
   });
@@ -8169,9 +7459,6 @@ document.getElementById('blankRestartBtn').addEventListener('click', () => {
   showBlankView('setup');
   refreshGameSetups();
 });
-document.getElementById('blankRetryWrongBtn').addEventListener('click', () => {
-  if (wtBlank.wrong.length) startBlank(wtBlank.wrong.slice());
-});
 document.getElementById('blankPlayEx').addEventListener('click', (e) => {
   e.stopPropagation();
   const q = wtBlank.queue[wtBlank.idx];
@@ -8188,29 +7475,6 @@ document.getElementById('blankStage').addEventListener('click', (e) => {
     wtBlank.idx++;
     wtBlankShow();
   }
-});
-
-document.getElementById('reviewStartBtn').addEventListener('click', () => {
-  if (wtWrongWords().length) startReview(false);
-});
-document.getElementById('reviewPracticeBtn').addEventListener('click', () => startReview(true));
-document.getElementById('reviewStopBtn').addEventListener('click', () => {
-  stopReviewTimer();
-  showReviewView('setup');
-  renderReviewSetup();
-});
-document.getElementById('reviewAgainBtn').addEventListener('click', () => {
-  const wasPractice = wtReview.practice;
-  if (wasPractice) startReview(true);
-  else if (wtWrongWords().length) startReview(false);
-  else {
-    showReviewView('setup');
-    renderReviewSetup();
-  }
-});
-document.getElementById('reviewBackBtn').addEventListener('click', () => {
-  showReviewView('setup');
-  renderReviewSetup();
 });
 
 // ===== v22: Day 전체 읽기 녹음 & 엄마한테 보내기 =====
@@ -8726,10 +7990,7 @@ updateProgress();
 renderList();
 renderMap();
 renderStreakAndCoins();
-renderWrongChip();
 renderStickers();
-renderStarBadges();
-renderReviewBadges();
 refreshGameSetups();
 scheduleAudioPreload(currentDay);
 </script>

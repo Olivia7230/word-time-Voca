@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v27 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  #p390 { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'list';
+  var f = document.getElementById('p390');
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad3(n) { return ('00' + n).slice(-3); }
+  function clearStore() {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  }
+  function seedDays(from, to) {
+    for (var d = from; d <= to; d++) {
+      for (var i = 1; i <= 20; i++) localStorage.setItem('vocab_d' + d + '_' + pad3((d - 1) * 20 + i), '1');
+    }
+  }
+  clearStore();
+  // v26에서 쓰던 저장값이 남아 있어도 v27이 오류 없이 조용히 무시하는지 함께 확인
+  localStorage.setItem('wt_coins', view === 'map' ? '140' : '30');
+  localStorage.setItem('wt_streak', JSON.stringify({ last: '2026-12-30', count: 2, best: 2 }));
+  localStorage.setItem('wt_wrong_map', JSON.stringify({ '001': 2, '002': 1 }));
+  localStorage.setItem('wt_stars', JSON.stringify(['001', '002']));
+  localStorage.setItem('wt_review_map', JSON.stringify({ '001': { stage: 1, due: '2026-12-30', last: '2026-12-29' }, '002': { stage: 0, due: '2026-12-30', last: '2026-12-29' } }));
+  if (view === 'map' || view === 'map_scroll') seedDays(1, 7);
+  if (view === 'backup') seedDays(1, 2);
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = './index.html?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var r = function (el) { var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), Math.round(b.width), Math.round(b.height)]; };
+    var txt = function (el) { return el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : null; };
+    await sleep(900);
+    var report = { view: view, errs: window.__errs };
+
+    if (view === 'list' || view === 'legacy') {
+      w.scrollTo(0, 0);
+      await sleep(150);
+      var chips = qa('#filterChips .seg-btn');
+      var items = qa('.word-item');
+      var first = items[0];
+      report.chips = chips.map(function (c) { return txt(c); });
+      report.chipCounts = chips.map(function (c) { return r(c); });
+      report.segBar = q('#filterChips') ? r(q('#filterChips')) : null;
+      report.switchBar = q('.list-sw') ? r(q('.list-sw')) : null;
+      report.countEls = { wrong: !!byId('wrongCount'), star: !!byId('starCount'), review: !!byId('reviewCount') };
+      report.starBtns = qa('.star-btn, [data-star]').length;
+      report.listAction = !!byId('listAction');
+      report.wordItems = items.length;
+      report.firstCard = first ? r(first) : null;
+      report.firstCardHtmlHasStar = first ? /star-btn|data-star/.test(first.innerHTML) : null;
+      report.wordHeadPadRight = first && first.querySelector('.word-head') ? w.getComputedStyle(first.querySelector('.word-head')).paddingRight : null;
+      report.playBadgeRect = first && first.querySelector('.play-badge') ? r(first.querySelector('.play-badge')) : null;
+      report.checkBtnRect = first && first.querySelector('.check-btn') ? r(first.querySelector('.check-btn')) : null;
+      report.panelListTextHasWrongWords = /오답|별표|복습/.test(txt(byId('panel-list')) || '');
+      report.listText = txt(byId('panel-list')).slice(0, 260);
+      report.legacyKeysStillThere = { wrong: !!localStorage.getItem('wt_wrong_map'), star: !!localStorage.getItem('wt_stars'), review: !!localStorage.getItem('wt_review_map') };
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.bodyOverflow = d.body.scrollWidth - 390;
+      report.heroDone = byId('doneCount') ? txt(byId('doneCount')) : null;
+      if (view === 'legacy') {
+        // 예전 별표/오답/복습 데이터가 있어도 단어장·지도·퀴즈가 그대로 동작하는지
+        report.legacyIgnored = true;
+      }
+
+      // filter chips: 완료 → 빈 안내, 외울 것 → 20개, 전체 → 20개
+      chips[2].click(); await sleep(120);
+      report.doneFilter = { empty: txt(q('#wordList')), words: qa('.word-item').length };
+      chips[1].click(); await sleep(120);
+      report.todoFilter = { words: qa('.word-item').length };
+      chips[0].click(); await sleep(120);
+      report.allFilter = { words: qa('.word-item').length, chips: qa('#filterChips .seg-btn.active').map(function (c) { return txt(c); }) };
+    }
+
+    else if (view === 'search') {
+      byId('searchToggle').click(); await sleep(350);
+      var inp = byId('wordSearch');
+      inp.value = 'name'; inp.dispatchEvent(new Event('input', { bubbles: true })); await sleep(350);
+      report.searchName = { open: byId('searchCollapse').classList.contains('open'), focus: d.activeElement === inp, words: qa('.word-item').length, note: txt(byId('searchNote')), noteHidden: byId('searchNote').hidden };
+      inp.value = 'water'; inp.dispatchEvent(new Event('input', { bubbles: true })); await sleep(350);
+      report.searchWater = { words: qa('.word-item').length, note: txt(byId('searchNote')), allBtn: !!byId('searchAllBtn') };
+      byId('wordSearchClear').click(); await sleep(350);
+      report.searchClosed = { open: byId('searchCollapse').classList.contains('open'), words: qa('.word-item').length, value: inp.value, focusToggle: d.activeElement === byId('searchToggle') };
+      report.overflow = d.documentElement.scrollWidth - 390;
+      w.scrollTo(0, 0);
+    }
+
+    else if (view === 'all600') {
+      q('#dayRow .day-chip[data-day="all"]').click(); await sleep(400);
+      report.words = qa('.word-item').length;
+      report.bulkHidden = byId('bulkRow') ? byId('bulkRow').hidden : null;
+      report.drecWidth = byId('dayRecEntry') ? r(byId('dayRecEntry')) : null;
+      report.bulkBtnVisible = byId('bulkDoneBtn') ? r(byId('bulkDoneBtn')) : null;
+      report.chips = qa('#filterChips .seg-btn').map(function (c) { return txt(c); });
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.headerText = txt(q('#heroTitle'));
+      w.scrollTo(0, 0);
+    }
+
+    else if (view === 'undo') {
+      // 20/20 모두 외움 → 2단계 해제 확인
+      var rows = qa('.word-item');
+      report.before = txt(byId('bulkLabel'));
+      byId('bulkDoneBtn').click(); await sleep(250);
+      report.afterBulk = { label: txt(byId('bulkLabel')), sub: txt(byId('bulkSub')), icon: !!byId('bulkIco').innerHTML };
+      report.celebration = byId('celebBackdrop') ? w.getComputedStyle(byId('celebBackdrop')).display : null;
+      report.words = qa('.word-item').length;
+      report.doneCount = txt(byId('doneCount'));
+      byId('bulkDoneBtn').click(); await sleep(250);
+      report.undoConfirm = { label: txt(byId('bulkLabel')), sub: txt(byId('bulkSub')) };
+      byId('bulkDoneBtn').click(); await sleep(250);
+      report.afterUndo = { label: txt(byId('bulkLabel')), doneCount: txt(byId('doneCount')) };
+      report.overflow = d.documentElement.scrollWidth - 390;
+    }
+
+    else if (view === 'map' || view === 'map_scroll') {
+      q('.tab-btn[data-tab="map"]').click(); await sleep(800);
+      w.scrollTo(0, 0); await sleep(200);
+      report.pill = !!byId('mapReviewPill');
+      report.reviewText = !!byId('mapReviewText');
+      report.summary = byId('panel-map') ? r(q('.map-summary')) : null;
+      report.gaugeNote = byId('mapGaugeNote') ? r(byId('mapGaugeNote')) : null;
+      report.summaryPadBottom = q('.map-summary') ? w.getComputedStyle(q('.map-summary')).paddingBottom : null;
+      report.mapBoard = byId('mapBoard') ? r(byId('mapBoard')) : null;
+      report.daysDone = txt(byId('mapDaysDone'));
+      report.wordsDone = txt(byId('mapWordsDone'));
+      report.legend = txt(q('.map-legend'));
+      report.panelTextHasReview = /오늘 복습|복습 완료/.test(txt(byId('panel-map')) || '');
+      report.overflow = d.documentElement.scrollWidth - 390;
+      if (view === 'map_scroll') {
+        byId('backupSection').scrollIntoView(); await sleep(300);
+      }
+    }
+
+    else if (view === 'quiz') {
+      q('.tab-btn[data-tab="quiz"]').click(); await sleep(400);
+      var modes = qa('#gameModeChips .game-mode');
+      report.modes = modes.map(function (b) { return txt(b); });
+      report.modesRect = modes.map(function (b) { return r(b); });
+      report.gviewReview = !!byId('gview-review');
+      report.reviewSetup = !!byId('reviewSetup');
+      report.panelQuizTextHasReview = /1분|복습|오답노트/.test(txt(byId('panel-quiz')) || '');
+      report.quizRunVisible = byId('quizRun') ? w.getComputedStyle(byId('quizRun')).display : null;
+      report.overflow = d.documentElement.scrollWidth - 390;
+
+      // 5초·철자·듣기 퀴즈 진입 확인
+      byId('startQuizBtn').click(); await sleep(300);
+      report.quizRun = w.getComputedStyle(byId('quizRun')).display;
+      report.quizWord = txt(byId('quizWord'));
+      byId('quizStopBtn').click(); await sleep(200);
+
+      modes[1].click(); await sleep(300);
+      report.spellSetupVisible = w.getComputedStyle(byId('spellSetup')).display;
+      byId('spellStartBtn').click(); await sleep(300);
+      report.spellRun = w.getComputedStyle(byId('spellRun')).display;
+      report.spellMeaning = txt(byId('spellMeaning'));
+      byId('spellStopBtn').click(); await sleep(200);
+
+      modes[2].click(); await sleep(300);
+      report.listenSetupVisible = w.getComputedStyle(byId('listenSetup')).display;
+      byId('listenStartBtn').click(); await sleep(300);
+      report.listenRun = w.getComputedStyle(byId('listenRun')).display;
+      report.listenChoices = qa('#listenChoices .choice-btn').length;
+      byId('listenStopBtn').click(); await sleep(200);
+
+      modes[3].click(); await sleep(200);
+      report.matchSetup = w.getComputedStyle(byId('matchSetup')).display;
+      byId('matchStartBtn').click(); await sleep(200);
+      report.matchRun = w.getComputedStyle(byId('matchRun')).display;
+      report.matchCards = qa('#matchGrid .match-card').length;
+      byId('matchStopBtn').click(); await sleep(200);
+
+      modes[4].click(); await sleep(200);
+      report.blankSetup = w.getComputedStyle(byId('blankSetup')).display;
+      byId('blankStartBtn').click(); await sleep(300);
+      report.blankRun = w.getComputedStyle(byId('blankRun')).display;
+      report.blankSentence = txt(byId('blankSentence'));
+      byId('blankStopBtn').click(); await sleep(200);
+
+      // 결과 화면: '틀린 단어만 다시 도전' 버튼이 없는지 (내부 상태를 만들어 결과 화면 호출)
+      w.eval("quizQueue = WORDS.slice(0, 20); quizScore = 8; quizWrong = [WORDS[0], WORDS[1], WORDS[2], WORDS[3], WORDS[4], WORDS[5], WORDS[6], WORDS[7], WORDS[8], WORDS[9], WORDS[10], WORDS[11]]; finishQuiz();");
+      await sleep(250);
+      report.quizResult = {
+        visible: w.getComputedStyle(byId('quizResult')).display,
+        retryBtn: !!byId('retryWrongBtn'),
+        sub: txt(byId('resSub')),
+        score: txt(byId('resScore')),
+        wrongRows: qa('#wrongList .wrong-row').length,
+        buttons: qa('#quizResult button').map(function (b) { return b.id + ':' + txt(b); })
+      };
+      w.eval("wtBlank.queue = wtBlankBuildQueue(); wtBlank.score = 5; wtBlank.wrong = [WORDS[0], WORDS[1]]; finishBlank();");
+      await sleep(200);
+      report.blankResult = { visible: w.getComputedStyle(byId('blankResult')).display, retryBtn: !!byId('blankRetryWrongBtn'), sub: txt(byId('blankResSub')), wrongRows: qa('#blankWrongList .wrong-row').length };
+      w.eval("wtSpell.queue = wtSpellBuildQueue(); wtSpell.score = 5; wtSpell.wrong = [WORDS[0]]; finishSpell();");
+      await sleep(200);
+      report.spellResult = { visible: w.getComputedStyle(byId('spellResult')).display, retryBtn: !!byId('spellRetryWrongBtn'), sub: txt(byId('spellResSub')), wrongRows: qa('#spellWrongList .wrong-row').length };
+      w.eval("wtListen.queue = wtListenBuildQueue(); wtListen.score = 5; wtListen.wrong = [WORDS[0], WORDS[1], WORDS[2], WORDS[3], WORDS[4]]; finishListen();");
+      await sleep(200);
+      report.listenResult = { visible: w.getComputedStyle(byId('listenResult')).display, retryBtn: !!byId('listenRetryWrongBtn'), sub: txt(byId('listenResSub')), wrongRows: qa('#listenWrongList .wrong-row').length };
+
+      modes[0].click(); await sleep(200);
+      report.backToQuizSetup = w.getComputedStyle(byId('quizSetup')).display;
+      w.scrollTo(0, 0);
+      report.overflowAfter = d.documentElement.scrollWidth - 390;
+    }
+
+    else if (view === 'backup') {
+      q('.tab-btn[data-tab="map"]').click(); await sleep(700);
+      byId('backupSection').scrollIntoView(); await sleep(300);
+      byId('backupCopyBtn').click(); await sleep(300);
+      var code = byId('backupCode').value;
+      report.codePrefix = code.slice(0, 5);
+      var jsonStr = '';
+      try {
+        var b64 = code.replace(/^WT21-/, '');
+        var bin = atob(b64); var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        jsonStr = new TextDecoder().decode(bytes);
+      } catch (e) { report.decodeErr = String(e); }
+      var obj = null; try { obj = JSON.parse(jsonStr); } catch (e) { report.jsonErr = String(e); }
+      report.payloadKeys = obj ? Object.keys(obj) : null;
+      report.payloadHasRemoved = !!(obj && ('wrong' in obj || 'stars' in obj || 'review' in obj));
+      report.payloadDone = obj ? obj.done.length : null;
+      report.payloadCoins = obj ? obj.coins : null;
+      report.payloadStickers = obj ? obj.stickers.length : null;
+      report.msg = txt(byId('backupMsg'));
+
+      // v26 시절 백업 코드(별표·오답·복습 포함) 복원 호환 확인
+      var legacy = { app: 'wordtime', v: 21, savedAt: '2026-12-29T13:00:00.000Z', done: ['001', '002', '003'], streak: { last: '2026-12-29', count: 3, best: 3 }, coins: 42, wrong: { '004': 2, '005': 1 }, stickers: ['chiikawa'], dayBonus: [], donePaid: ['001', '002', '003'], stars: ['001', '006'], review: { '001': { stage: 1, due: '2026-12-31', last: '2026-12-30' } } };
+      var enc = btoa(unescape(encodeURIComponent(JSON.stringify(legacy))));
+      byId('backupRestoreToggle').click(); await sleep(200);
+      byId('backupInput').value = 'WT21-' + enc;
+      byId('backupCheckBtn').click(); await sleep(200);
+      report.legacyConfirmShown = !byId('backupConfirmRow').hidden;
+      report.legacyConfirmText = txt(byId('backupConfirmText'));
+      report.legacyConfirmHasRemovedWords = /별표|복습/.test(txt(byId('backupConfirmText')) || '');
+      byId('backupConfirmBtn').click(); await sleep(500);
+      report.legacyRestoredMsg = txt(byId('backupMsg'));
+      report.afterRestoreDone = txt(byId('doneCount')) + '/' + txt(byId('totalUnit'));
+      report.afterRestoreCoins = txt(byId('coinCount'));
+      report.afterRestoreWordItems = qa('.word-item').length;
+      report.afterRestoreLegacyKeysUntouched = { wrong: !!localStorage.getItem('wt_wrong_map'), star: !!localStorage.getItem('wt_stars'), review: !!localStorage.getItem('wt_review_map') };
+      report.afterRestoreWrongWritten = localStorage.getItem('wt_wrong_map');
+      // 잘못된 코드 오류 처리
+      byId('backupInput').value = 'WT21-???bad';
+      byId('backupCheckBtn').click(); await sleep(150);
+      report.badCodeMsg = txt(byId('backupMsg'));
+      report.overflow = d.documentElement.scrollWidth - 390;
+    }
+
+    report.errs = window.__errs;
+    report.overflowEnd = d.documentElement.scrollWidth - 390;
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
