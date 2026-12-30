@@ -181,6 +181,7 @@
       }
       if (view === 'recording' || view === 'review' || view === 'rec_cap') {
         stubMic();
+        stubShare(shareMode);
         d.getElementById('dayRecEntry').click();
         waitFor(function () { return !d.getElementById('dayRecModal').hidden; }, function () {
           d.getElementById('dayRecStartBtn').click();
