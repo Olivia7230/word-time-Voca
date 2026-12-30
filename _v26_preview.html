@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v26 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'list';
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('p390');
+  var app = p.get('app') || './index.html';
+  if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad3(n) { return ('00' + n).slice(-3); }
+  function clearStore() {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  }
+  function seedDays(from, to) {
+    for (var d = from; d <= to; d++) {
+      for (var i = 1; i <= 20; i++) localStorage.setItem('vocab_d' + d + '_' + pad3((d - 1) * 20 + i), '1');
+    }
+  }
+  clearStore();
+  if (view === 'done_day' || view === 'confirm') seedDays(1, 1);
+  if (view === 'sticker') { seedDays(1, 3); localStorage.setItem('wt_coins', '100'); }
+  if (view === 'map') { seedDays(1, 7); localStorage.setItem('wt_coins', '140'); }
+
+  var PICKLE_FONTS = "@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 700; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 800; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2'); }";
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = app + '?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), Math.round(b.width), Math.round(b.height)]; };
+    var txt = function (el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : null; };
+    await sleep(900);
+    var st = d.createElement('style');
+    st.textContent = PICKLE_FONTS + '\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    try {
+      await Promise.all([d.fonts.load('400 24px Pretendard'), d.fonts.load('500 24px Pretendard'), d.fonts.load('700 13px Pretendard'), d.fonts.load('800 13px Pretendard'), d.fonts.load('26px WordTimeItim')]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(500);
+
+    var report = { view: view, errs: window.__errs };
+
+    if (view === 'list' || view === 'done_day') {
+      w.scrollTo(0, 0);
+      await sleep(200);
+      report.collapseOpen = byId('searchCollapse').classList.contains('open');
+      report.collapseH = Math.round(byId('searchCollapse').getBoundingClientRect().height);
+      report.searchToggle = r(byId('searchToggle'));
+      report.switchBar = r(q('.switch-bar.list-sw'));
+      report.actionRow = r(byId('actionRow'));
+      report.bulkBtn = r(byId('bulkDoneBtn'));
+      report.bulkLabel = txt(byId('bulkLabel'));
+      report.bulkSub = txt(byId('bulkSub'));
+      report.bulkHidden = byId('bulkRow').hidden;
+      report.bulkClipped = byId('bulkDoneBtn').scrollWidth > byId('bulkDoneBtn').clientWidth + 1;
+      report.drecBtn = r(byId('dayRecEntry'));
+      report.drecLabel = txt(byId('dayRecEntryLabel'));
+      report.drecClipped = byId('dayRecEntry').scrollWidth > byId('dayRecEntry').clientWidth + 1;
+      report.searchInputVisible = (function () { var b = byId('wordSearch').getBoundingClientRect(); return b.height > 0; })();
+      var cards = qa('.word-item');
+      report.cardCount = cards.length;
+      report.playBadge = r(q('.word-item .play-badge'));
+      report.playBadgeText = txt(q('.word-item .play-badge'));
+      report.playBadgeSvg = !!q('.word-item .play-badge svg');
+      report.wordMainAria = q('.word-item .word-main') ? q('.word-item .word-main').getAttribute('aria-label') : null;
+      report.exBtn = r(q('.word-item .ex-play-btn'));
+      report.exBtnSvg = !!q('.word-item .ex-play-btn svg');
+      report.exBtnLabel = txt(q('.word-item .ex-play-btn'));
+      report.exRowAria = q('.word-item .word-ex-row') ? q('.word-item .word-ex-row').getAttribute('aria-label') : null;
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.stickerSub = txt(q('.sticker-sub'));
+    }
+
+    if (view === 'search_day' || view === 'search_all' || view === 'search_close') {
+      w.scrollTo(0, 0);
+      var tg = byId('searchToggle');
+      tg.click();
+      await sleep(400);
+      report.afterOpen = {
+        open: byId('searchCollapse').classList.contains('open'),
+        h: Math.round(byId('searchCollapse').getBoundingClientRect().height),
+        ariaExpanded: tg.getAttribute('aria-expanded'),
+        active: d.activeElement ? d.activeElement.id : null,
+        toggleBg: w.getComputedStyle(tg).backgroundColor
+      };
+      var inp = byId('wordSearch');
+      inp.value = view === 'search_day' ? 'name' : 'water';
+      inp.dispatchEvent(new w.Event('input', { bubbles: true }));
+      await sleep(300);
+      report.query = inp.value;
+      report.resultCount = qa('.word-item').length;
+      report.note = txt(byId('searchNote'));
+      report.noteHidden = byId('searchNote').hidden;
+      report.clearHidden = byId('wordSearchClear').hidden;
+      report.firstWord = txt(q('.word-item .word-en'));
+      report.openWhileTyping = byId('searchCollapse').classList.contains('open');
+      report.overflow = d.documentElement.scrollWidth - 390;
+      if (view === 'search_all') {
+        var allBtn = byId('searchAllBtn');
+        report.allBtn = txt(allBtn);
+        if (allBtn) { allBtn.click(); await sleep(250); report.afterAllCount = qa('.word-item').length; report.afterAllNote = txt(byId('searchNote')); }
+        w.scrollTo(0, 0);
+      }
+      if (view === 'search_close') {
+        byId('wordSearchClear').click();
+        await sleep(400);
+        report.afterClose = {
+          open: byId('searchCollapse').classList.contains('open'),
+          h: Math.round(byId('searchCollapse').getBoundingClientRect().height),
+          count: qa('.word-item').length,
+          noteHidden: byId('searchNote').hidden,
+          value: byId('wordSearch').value,
+          ariaExpanded: tg.getAttribute('aria-expanded'),
+          active: d.activeElement ? d.activeElement.id : null
+        };
+      }
+    }
+
+    if (view === 'confirm') {
+      w.scrollTo(0, 0);
+      report.before = { label: txt(byId('bulkLabel')), sub: txt(byId('bulkSub')), cls: byId('bulkDoneBtn').className };
+      byId('bulkDoneBtn').click();
+      await sleep(300);
+      report.confirm = { label: txt(byId('bulkLabel')), sub: txt(byId('bulkSub')), subHidden: byId('bulkSub').hidden, cls: byId('bulkDoneBtn').className, clipped: byId('bulkDoneBtn').scrollWidth > byId('bulkDoneBtn').clientWidth + 1, aria: byId('bulkDoneBtn').getAttribute('aria-label') };
+      byId('bulkDoneBtn').click();
+      await sleep(300);
+      report.afterUndo = { label: txt(byId('bulkLabel')), sub: txt(byId('bulkSub')), doneCount: txt(byId('doneCount')), count: qa('.word-item').length };
+      // 다시 모두 외움 눌러 축하 팝업 문구 확인
+      byId('bulkDoneBtn').click();
+      await sleep(500);
+      report.celeb = { badge: txt(byId('celebBadge')), title: txt(byId('celebTitle')), sub: txt(byId('celebSub')), btn: txt(byId('celebCloseBtn')) };
+      report.overflow = d.documentElement.scrollWidth - 390;
+    }
+
+    if (view === 'all600') {
+      var chip = q('.day-chip[data-day="all"]');
+      chip.click();
+      await sleep(500);
+      w.scrollTo(0, 0);
+      await sleep(200);
+      report.dayChip = txt(chip);
+      report.bulkHidden = byId('bulkRow').hidden;
+      report.drecLabel = txt(byId('dayRecEntryLabel'));
+      report.drecBtn = r(byId('dayRecEntry'));
+      report.actionRow = r(byId('actionRow'));
+      report.drecFullWidth = Math.round(byId('dayRecEntry').getBoundingClientRect().width);
+      report.drecClipped = byId('dayRecEntry').scrollWidth > byId('dayRecEntry').clientWidth + 1;
+      report.cardCount = qa('.word-item').length;
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.collapseOpen = byId('searchCollapse').classList.contains('open');
+    }
+
+    if (view === 'map' || view === 'sticker') {
+      q('.tab-btn[data-tab="map"]').click();
+      await sleep(700);
+      report.legend = qa('.map-legend span').map(function (s) { return txt(s); });
+      report.legendH = Math.round(q('.map-legend').getBoundingClientRect().height);
+      report.legendOneLine = (function () { var ys = qa('.map-legend span').map(function (s) { return Math.round(s.getBoundingClientRect().top); }); return Math.max.apply(null, ys) - Math.min.apply(null, ys) < 4; })();
+      report.gaugeNote = txt(byId('mapGaugeNote'));
+      report.stickerSub = txt(q('.sticker-sub'));
+      report.stickerNote = txt(byId('stickerProgressNote'));
+      report.stickerTitle = txt(q('.sticker-title'));
+      w.scrollTo(0, 0);
+      if (view === 'sticker') {
+        var card = q('.sticker-card[data-sticker="usagi"]');
+        report.stickerAriaBefore = card ? card.getAttribute('aria-label') : null;
+        if (card) card.click();
+        await sleep(300);
+        report.toast = txt(byId('stickerToast'));
+        report.stickerNoteAfter = txt(byId('stickerProgressNote'));
+        var ownedCard = q('.sticker-card[data-sticker="usagi"]');
+        report.ownedCost = ownedCard ? txt(ownedCard.querySelector('.sticker-cost')) : null;
+        report.ownedAria = ownedCard ? ownedCard.getAttribute('aria-label') : null;
+        ownedCard.click();
+        await sleep(200);
+        report.toastOwned = txt(byId('stickerToast'));
+        report.stickerCosts = qa('.sticker-cost').slice(0, 3).map(txt);
+      }
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.errs = window.__errs;
+    }
+
+    report.errs = window.__errs;
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
