@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<iframe id="frame" src="./index.html" title="preview"></iframe>
+<iframe id="frame" title="preview"></iframe>
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
@@ -214,6 +214,8 @@
 
     afterFonts(run);
   });
+
+  frame.src = './index.html?cb=' + Date.now();
 })();
 </script>
 </body>
