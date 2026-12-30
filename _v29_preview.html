@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v29 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  #p390 { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'map30';
+  var f = document.getElementById('p390');
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad3(n) { return ('00' + n).slice(-3); }
+  Object.keys(localStorage).forEach(function (k) {
+    if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+  });
+  function seedDays(from, to) {
+    for (var d = from; d <= to; d++) {
+      for (var i = 1; i <= 20; i++) localStorage.setItem('vocab_d' + d + '_' + pad3((d - 1) * 20 + i), '1');
+    }
+  }
+  if (view === 'map30' || view === 'stickers30' || view === 'chips') seedDays(1, 30);
+  else if (view === 'list') { for (var i = 1; i <= 5; i++) localStorage.setItem('vocab_d1_' + pad3(i), '1'); }
+  localStorage.setItem('wt_coins', view === 'stickers30' ? '120' : '60');
+  if (view === 'stickers30') localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa', 'hachiware', 'usagi']));
+  localStorage.setItem('wt_streak', JSON.stringify({ last: '2026-12-30', count: 2, best: 2 }));
+
+  var PICKLE_FONTS = "@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 600; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 700; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 800; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2'); }\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }";
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+      var origErr = w.console && w.console.error ? w.console.error.bind(w.console) : null;
+      if (origErr) w.console.error = function () { window.__errs.push('console.error: ' + Array.prototype.map.call(arguments, String).join(' ')); origErr.apply(null, arguments); };
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = './index.html?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var txt = function (el) { return el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : null; };
+    await sleep(900);
+    var st = d.createElement('style'); st.textContent = PICKLE_FONTS; d.head.appendChild(st);
+    try {
+      await Promise.all([d.fonts.load('400 24px Pretendard'), d.fonts.load('500 24px Pretendard'), d.fonts.load('700 24px Pretendard'), d.fonts.load('800 24px Pretendard')]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(400);
+    var report = { view: view };
+
+    if (view === 'map30') {
+      q('.tab-btn[data-tab="map"]').click(); await sleep(900);
+      w.scrollTo(0, 0); await sleep(200);
+      var hearts = qa('.stone-heart');
+      var srcs = hearts.map(function (im) { return im.getAttribute('src'); });
+      var uniq = {}; srcs.forEach(function (s) { uniq[s] = (uniq[s] || 0) + 1; });
+      report.stampCount = hearts.length;
+      report.uniqueStamps = Object.keys(uniq).length;
+      report.dupes = Object.keys(uniq).filter(function (k) { return uniq[k] > 1; }).length;
+      report.loaded = hearts.filter(function (im) { return im.complete && im.naturalWidth > 0; }).length;
+      report.dims = hearts.map(function (im) { var b = im.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
+      report.stones = qa('.stone').length;
+      report.doneStones = qa('.stone--done').length;
+      report.daysDone = txt(byId('mapDaysDone'));
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.errs = window.__errs.slice();
+    }
+
+    if (view === 'stickers30') {
+      q('.tab-btn[data-tab="map"]').click(); await sleep(900);
+      var sec = byId('stickerSection');
+      var sub = q('.sticker-sub');
+      var note = byId('stickerProgressNote');
+      report.sub = txt(sub);
+      report.note = txt(note);
+      report.cards = qa('.sticker-card').length;
+      report.names = qa('.sticker-name').map(function (n) { return txt(n); });
+      report.unlocked = qa('.sticker-card.unlocked').length;
+      report.imgsLoaded = qa('.sticker-card img').filter(function (im) { return im.complete && im.naturalWidth > 0; }).length;
+      report.cardW = qa('.sticker-card').length ? Math.round(qa('.sticker-card')[0].getBoundingClientRect().width) : 0;
+      report.overflow = d.documentElement.scrollWidth - 390;
+      await sleep(300);
+      sec.scrollIntoView({ block: 'start' });
+      await sleep(500);
+      report.scrollY = Math.round(w.scrollY);
+      report.errs = window.__errs.slice();
+    }
+
+    if (view === 'chips') {
+      q('.tab-btn[data-tab="list"]').click(); await sleep(700);
+      w.scrollTo(0, 0); await sleep(200);
+      var chips = qa('#dayRow .day-chip');
+      report.chipCount = chips.length;
+      var info = chips.map(function (c) {
+        var im = c.querySelector('img.day-buddy');
+        return { day: c.dataset.day, label: txt(c), hasImg: !!im, loaded: !!(im && im.complete && im.naturalWidth > 0), srcKey: im ? (im.getAttribute('src') || '').length : 0 };
+      });
+      report.days25_30 = info.filter(function (x) { return ['25', '26', '27', '28', '29', '30', 'all'].indexOf(x.day) >= 0; });
+      var srcs = chips.map(function (c) { var im = c.querySelector('img.day-buddy'); return im ? im.getAttribute('src') : null; });
+      var u = {}; srcs.forEach(function (s) { u[s] = 1; });
+      report.uniqueChipIcons = Object.keys(u).length;
+      report.chip25Rect = (function () { var c = chips[24]; if (!c) return null; var b = c.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; })();
+      var row = byId('dayRow');
+      var target = q('#dayRow .day-chip[data-day="25"]');
+      if (target && target.scrollIntoView) { target.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+      await sleep(400);
+      report.rowScrollLeft = row ? Math.round(row.scrollLeft) : null;
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.errs = window.__errs.slice();
+    }
+
+    if (view === 'list') {
+      q('.tab-btn[data-tab="list"]').click(); await sleep(500);
+      w.scrollTo(0, 0); await sleep(200);
+      report.chips = qa('#filterChips .seg-btn').map(function (b) { return txt(b) + '|' + b.dataset.filter + '|' + b.getAttribute('aria-selected'); });
+      report.filterAria = q('#filterChips').getAttribute('aria-label');
+      var todo = q('#filterChips .seg-btn[data-filter="todo"]');
+      todo.click(); await sleep(500);
+      report.afterTodoClick = { active: todo.className, selected: todo.getAttribute('aria-selected'), items: qa('.word-item').length };
+      // 검색어 입력 → 필터 라벨 문구 확인
+      var inp = byId('wordSearch');
+      inp.value = 'apple';
+      inp.dispatchEvent(new w.Event('input', { bubbles: true }));
+      await sleep(500);
+      report.searchNote = txt(byId('searchNote'));
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.errs = window.__errs.slice();
+    }
+
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
