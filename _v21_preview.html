@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORD TIME v21 390px E2E harness (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'spelling';
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('p390');
+  var app = './index.html';
+  if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  var now = new Date();
+  var today = fmt(now);
+  var yest = fmt(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  var tom = fmt(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  // 시드: Day 1 중 3개 외웠어요 + 오늘 복습 2개(002 늦은 복습, 005 오늘) + 오답 1개
+  ['002', '005', '010'].forEach(function (id) { localStorage.setItem('vocab_d1_' + id, '1'); });
+  localStorage.setItem('wt_done_paid', JSON.stringify(['002', '005', '010']));
+  localStorage.setItem('wt_day_bonus', '[]');
+  localStorage.setItem('wt_streak', JSON.stringify({ last: today, count: 1, best: 1 }));
+  localStorage.setItem('wt_coins', '20');
+  localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa']));
+  localStorage.setItem('wt_wrong_map', JSON.stringify({ '003': 1 }));
+  localStorage.setItem('wt_review_map', JSON.stringify({
+    '002': { stage: 1, due: yest, last: yest },
+    '005': { stage: 0, due: today, last: yest }
+  }));
+  localStorage.setItem('wt_stars', '[]');
+
+  // Pickle 미니앱이 이름으로 제공하는 폰트(Pretendard)를 재현
+  var FONTS = "@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 600; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 700; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 800; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2'); }\n@font-face { font-family: 'Jua'; font-style: normal; font-weight: 400; font-display: block; src: url('https://fonts.gstatic.com/s/jua/v18/co3KmW9ljjAjcw.ttf') format('truetype'); }";
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = app + '?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var ev = function (js) { return w.eval(js); };
+    await sleep(800);
+    var st = d.createElement('style');
+    st.textContent = FONTS + '\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    await sleep(300);
+    try {
+      await Promise.all([
+        d.fonts.load('400 24px Pretendard'), d.fonts.load('700 24px Pretendard'), d.fonts.load('800 24px Pretendard'),
+        d.fonts.load('26px WordTimeItim'), d.fonts.load('24px Jua')
+      ]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(500);
+
+    var report = { view: view, scrollWidth: d.documentElement.scrollWidth };
+    report.juaUsers = [];
+    qa('body *').forEach(function (el) {
+      var ff = (el.className && typeof el.className === 'string') ? '' : '';
+      try {
+        var cs = w.getComputedStyle(el);
+        if (cs && cs.fontFamily && /(^|[\s,'"])Jua([\s,'"]|$)/.test(cs.fontFamily)) {
+          report.juaUsers.push((el.tagName + '.' + (el.className || '')).slice(0, 60));
+        }
+      } catch (e) {}
+    });
+
+    var clickTileFor = function (ch) {
+      var tiles = qa('#spellTiles .spell-tile:not(.used)');
+      for (var i = 0; i < tiles.length; i++) { if (tiles[i].textContent === ch) { tiles[i].click(); return true; } }
+      return false;
+    };
+    var scrollToEl = function (el, off) {
+      var b = el.getBoundingClientRect();
+      w.scrollTo(0, Math.max(0, b.top + w.scrollY - (off || 40)));
+    };
+    var spellState = function () {
+      return JSON.parse(ev('JSON.stringify({word: wtSpell.queue[wtSpell.idx].word, id: wtSpell.queue[wtSpell.idx].id, meaning: wtSpell.queue[wtSpell.idx].meaning, pos: wtSpell.queue[wtSpell.idx].pos, letters: wtSpell.letters.join(""), total: wtSpell.queue.length, score: wtSpell.score, idx: wtSpell.idx})'));
+    };
+
+    if (view === 'spelling') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(120);
+      q('.game-mode[data-gmode="spell"]').click();
+      await sleep(150);
+      report.chips = qa('#gameModeChips .game-mode').map(function (el) { return { t: el.textContent.trim(), top: Math.round(el.getBoundingClientRect().top), w: Math.round(el.getBoundingClientRect().width) }; });
+      report.spellInfo = byId('spellInfo').textContent;
+      q('#spellStartBtn').click();
+      await sleep(450);
+      var c = spellState();
+      var tries = 0;
+      while (c.letters.length < 4 && tries < 6) { byId('spellStopBtn').click(); await sleep(120); q('#spellStartBtn').click(); await sleep(350); c = spellState(); tries++; }
+      report.q = c;
+      report.meaningText = byId('spellMeaning').textContent;
+      report.slots = qa('#spellSlots .spell-slot').length;
+      report.tiles = qa('#spellTiles .spell-tile').length;
+      report.progress = byId('spellProgress').textContent;
+      if (c.letters.length >= 3) {
+        clickTileFor(c.letters[0]); await sleep(50);
+        clickTileFor(c.letters[1]); await sleep(50);
+        byId('spellHintBtn').click(); await sleep(120);
+      }
+      report.hintSlots = qa('#spellSlots .spell-slot.hint').length;
+      report.hintCount = byId('spellHintCount').textContent;
+      report.overflow = findOverflow(w, d);
+      scrollToEl(byId('gview-spell'), 70);
+      await sleep(350);
+    } else if (view === 'spelling_flow') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(120);
+      q('.game-mode[data-gmode="spell"]').click();
+      await sleep(120);
+      q('#spellStartBtn').click();
+      await sleep(350);
+      // Q1 정답
+      var q1 = spellState();
+      var coins0 = Number(ev('wtCoins'));
+      var rev0 = ev('JSON.stringify(wtReviewMap["' + q1.id + '"] || null)');
+      for (var i = 0; i < q1.letters.length; i++) { clickTileFor(q1.letters[i]); await sleep(30); }
+      await sleep(150);
+      report.q1 = { word: q1.word, score: ev('wtSpell.score'), coins: ev('wtCoins'), coinsBefore: coins0,
+        cheerShown: byId('spellCheerPop').classList.contains('show'), feedback: byId('spellFeedback').textContent,
+        reviewAfter: ev('JSON.stringify(wtReviewMap["' + q1.id + '"] || null)'), reviewBefore: rev0,
+        fbColor: byId('spellFeedback').style.color };
+      await sleep(1800);
+      // Q2 틀리게 채우기
+      var q2 = spellState();
+      report.q2progress = byId('spellProgress').textContent;
+      var tileTexts = qa('#spellTiles .spell-tile').map(function (b) { return b.textContent; });
+      if (tileTexts.join('') === q2.letters) { var t0 = tileTexts[0]; tileTexts[0] = tileTexts[1]; tileTexts[1] = t0; }
+      for (var j = 0; j < tileTexts.length; j++) {
+        var tl = qa('#spellTiles .spell-tile:not(.used)');
+        var picked = null;
+        for (var k = 0; k < tl.length; k++) { if (tl[k].textContent === tileTexts[j]) { picked = tl[k]; break; } }
+        if (picked) picked.click();
+        await sleep(25);
+      }
+      await sleep(200);
+      report.q2wrong = { word: q2.word, feedback: byId('spellFeedback').textContent,
+        retryVisible: byId('spellRetryRow').style.display !== 'none',
+        shake: byId('spellSlots').classList.contains('shake'),
+        wrongMap: ev('JSON.stringify(wtWrongMap["' + q2.id + '"] || 0)'),
+        review: ev('JSON.stringify(wtReviewMap["' + q2.id + '"] || null)'),
+        score: ev('wtSpell.score') };
+      byId('spellRetryBtn').click();
+      await sleep(150);
+      report.afterRetry = { answered: ev('wtSpell.answered'), placed: ev('wtSpell.placed.filter(Boolean).length'), retryVisible: byId('spellRetryRow').style.display !== 'none' };
+      for (var i2 = 0; i2 < q2.letters.length; i2++) { clickTileFor(q2.letters[i2]); await sleep(25); }
+      await sleep(150);
+      report.q2retryOk = { feedback: byId('spellFeedback').textContent, score: ev('wtSpell.score'), coins: ev('wtCoins'), cheerShown: byId('spellCheerPop').classList.contains('show') };
+      await sleep(1300);
+      // Q3: 잘못 타일 → 지우기 → 힌트 → 그만
+      var q3 = spellState();
+      var wrongLetter = null;
+      var tt = qa('#spellTiles .spell-tile').map(function (b) { return b.textContent; });
+      for (var x = 0; x < tt.length; x++) { if (tt[x] !== q3.letters[0]) { wrongLetter = tt[x]; break; } }
+      if (wrongLetter) { clickTileFor(wrongLetter); await sleep(80); }
+      report.q3placed1 = ev('wtSpell.placed.filter(Boolean).length');
+      byId('spellEraseBtn').click(); await sleep(80);
+      report.q3afterErase = ev('wtSpell.placed.filter(Boolean).length');
+      byId('spellHintBtn').click(); await sleep(120);
+      report.q3hint = { hintSlots: qa('#spellSlots .spell-slot.hint').length, hintCount: byId('spellHintCount').textContent, placed: ev('JSON.stringify(wtSpell.placed)') };
+      byId('spellStopBtn').click(); await sleep(150);
+      report.stoppedToSetup = byId('spellSetup').style.display !== 'none';
+      // 1문제 결과 화면
+      ev('startSpell([WORDS.find(function(x){return x.id==="001"})])');
+      await sleep(300);
+      var q4 = spellState();
+      for (var i3 = 0; i3 < q4.letters.length; i3++) { clickTileFor(q4.letters[i3]); await sleep(25); }
+      await sleep(1900);
+      report.result = { visible: byId('spellResult').style.display !== 'none', score: byId('spellResScore').textContent, sub: byId('spellResSub').textContent, wrongList: byId('spellWrongList').children.length };
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'listening') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(120);
+      q('.game-mode[data-gmode="listen"]').click();
+      await sleep(150);
+      report.listenInfo = byId('listenInfo').textContent;
+      q('#listenStartBtn').click();
+      await sleep(450);
+      var lq = JSON.parse(ev('JSON.stringify({word: wtListen.queue[wtListen.idx].word, id: wtListen.queue[wtListen.idx].id, meaning: wtListen.queue[wtListen.idx].meaning, total: wtListen.queue.length})'));
+      report.q = lq;
+      var runText = byId('listenRun').textContent.toLowerCase();
+      report.wordHidden = runText.indexOf(lq.word.toLowerCase()) === -1;
+      var choices = qa('#listenChoices .choice-btn');
+      report.choiceCount = choices.length;
+      report.choiceTexts = choices.map(function (b) { return b.textContent; });
+      report.choiceUnique = new Set(report.choiceTexts).size === report.choiceTexts.length;
+      report.correctInChoices = report.choiceTexts.indexOf(lq.meaning) !== -1;
+      report.bigBtn = !!byId('listenPlayBtn');
+      report.progress = byId('listenProgress').textContent;
+      report.overflow = findOverflow(w, d);
+      scrollToEl(byId('gview-listen'), 70);
+      await sleep(350);
+    } else if (view === 'listening_flow') {
+      q('.tab-btn[data-tab="quiz"]').click();
+      await sleep(120);
+      q('.game-mode[data-gmode="listen"]').click();
+      await sleep(120);
+      q('#listenStartBtn').click();
+      await sleep(400);
+      byId('listenPlayBtn').click(); await sleep(120);
+      byId('listenSlowBtn').click(); await sleep(120);
+      var lq1 = JSON.parse(ev('JSON.stringify({word: wtListen.queue[wtListen.idx].word, id: wtListen.queue[wtListen.idx].id, meaning: wtListen.queue[wtListen.idx].meaning})'));
+      var coins0 = Number(ev('wtCoins'));
+      var btn1 = qa('#listenChoices .choice-btn').filter(function (b) { return b.dataset.wid === lq1.id; })[0];
+      btn1.click();
+      await sleep(200);
+      report.q1 = { word: lq1.word, feedback: byId('listenFeedback').textContent, correctClass: btn1.classList.contains('correct'),
+        coins: ev('wtCoins'), coinsBefore: coins0, cheerShown: byId('listenCheerPop').classList.contains('show'),
+        disabledAll: qa('#listenChoices .choice-btn').every(function (b) { return b.disabled; }) };
+      await sleep(1750);
+      var lq2 = JSON.parse(ev('JSON.stringify({word: wtListen.queue[wtListen.idx].word, id: wtListen.queue[wtListen.idx].id, meaning: wtListen.queue[wtListen.idx].meaning})'));
+      var wrongBtn = qa('#listenChoices .choice-btn').filter(function (b) { return b.dataset.wid !== lq2.id; })[0];
+      wrongBtn.click();
+      await sleep(200);
+      var correctBtn = qa('#listenChoices .choice-btn').filter(function (b) { return b.dataset.wid === lq2.id; })[0];
+      report.q2wrong = { word: lq2.word, feedback: byId('listenFeedback').textContent, wrongClass: wrongBtn.classList.contains('wrong'),
+        correctHighlighted: correctBtn ? correctBtn.classList.contains('correct') : null,
+        wrongMap: ev('JSON.stringify(wtWrongMap["' + lq2.id + '"] || 0)'),
+        review: ev('JSON.stringify(wtReviewMap["' + lq2.id + '"] || null)') };
+      await sleep(2300);
+      byId('listenStopBtn').click(); await sleep(150);
+      report.stoppedToSetup = byId('listenSetup').style.display !== 'none';
+      // Day 21 beside / next to 중복 뜻 보기 테스트
+      report.besideCheck = JSON.parse(ev('(function(){var w1=WORDS.find(function(x){return x.id==="416";});var w2=WORDS.find(function(x){return x.id==="419";});var o1=wtListenChoices(w1).map(function(x){return x.meaning;});var o2=wtListenChoices(w2).map(function(x){return x.meaning;});return JSON.stringify({w1:w1.word,m1:w1.meaning,o1:o1,u1:new Set(o1).size,hasNext1:o1.indexOf(w2.meaning)!==-1,w2:w2.word,m2:w2.meaning,o2:o2,u2:new Set(o2).size,hasBeside2:o2.indexOf(w1.meaning)!==-1});})()'));
+      // 1문제 결과 화면
+      ev('startListen([WORDS.find(function(x){return x.id==="001"})])');
+      await sleep(300);
+      var lq3 = JSON.parse(ev('JSON.stringify({id: wtListen.queue[wtListen.idx].id})'));
+      var b3 = qa('#listenChoices .choice-btn').filter(function (b) { return b.dataset.wid === lq3.id; })[0];
+      b3.click();
+      await sleep(1900);
+      report.result = { visible: byId('listenResult').style.display !== 'none', score: byId('listenResScore').textContent, sub: byId('listenResSub').textContent };
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'search') {
+      var input = byId('wordSearch');
+      input.value = 'sleep';
+      input.dispatchEvent(new w.Event('input', { bubbles: true }));
+      await sleep(300);
+      report.note = byId('searchNote').textContent;
+      report.count = qa('#wordList .word-item').length;
+      report.words = qa('#wordList .word-en').map(function (el) { return el.textContent; });
+      report.sections = qa('#wordList .section-label').map(function (el) { return el.textContent.trim(); });
+      report.clearVisible = !byId('wordSearchClear').hidden;
+      report.filterChips = qa('#filterChips .seg-btn').map(function (el) { return { t: el.textContent.trim(), top: Math.round(el.getBoundingClientRect().top) }; });
+      report.overflow = findOverflow(w, d);
+      scrollToEl(byId('searchBar'), 90);
+      await sleep(300);
+    } else if (view === 'search_flow') {
+      var input = byId('wordSearch');
+      var typeQ = function (v) { input.value = v; input.dispatchEvent(new w.Event('input', { bubbles: true })); };
+      typeQ('nam');
+      await sleep(200);
+      report.inDay = { note: byId('searchNote').textContent, count: qa('#wordList .word-item').length, words: qa('#wordList .word-en').map(function (el) { return el.textContent; }) };
+      typeQ('자다');
+      await sleep(200);
+      report.koFallback = { note: byId('searchNote').textContent, count: qa('#wordList .word-item').length, words: qa('#wordList .word-en').map(function (el) { return el.textContent; }) };
+      typeQ('zzzzzz');
+      await sleep(200);
+      report.none = { note: byId('searchNote').textContent, empty: (byId('wordList').textContent || '').slice(0, 80), hidden: byId('searchNote').hidden };
+      // 검색어 지우기
+      byId('wordSearchClear').click();
+      await sleep(200);
+      report.afterClear = { count: qa('#wordList .word-item').length, input: input.value, noteHidden: byId('searchNote').hidden };
+      // Day-limited search + 전체 600에서 찾기 버튼
+      typeQ('school');
+      await sleep(200);
+      report.school = { note: byId('searchNote').textContent, count: qa('#wordList .word-item').length };
+      var allBtn = byId('searchAllBtn');
+      if (allBtn) { allBtn.click(); await sleep(200); }
+      report.schoolAll = { note: byId('searchNote').textContent, count: qa('#wordList .word-item').length };
+      byId('wordSearchClear').click(); await sleep(150);
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'star') {
+      var stars = qa('#wordList .star-btn');
+      [0, 2, 4].forEach(function (i) { if (stars[i]) stars[i].click(); });
+      await sleep(150);
+      report.starsAfterTap = ev('JSON.stringify(wtStars)');
+      report.starCountChip = byId('starCount').textContent;
+      q('#filterChips .seg-btn[data-filter="star"]').click();
+      await sleep(350);
+      report.list = { count: qa('#wordList .word-item').length, words: qa('#wordList .word-en').map(function (el) { return el.textContent; }), action: byId('listAction').textContent.trim(), actionHidden: byId('listAction').hidden };
+      report.overflow = findOverflow(w, d);
+      scrollToEl(byId('filterChips'), 90);
+      await sleep(300);
+    } else if (view === 'star_flow') {
+      var stars = qa('#wordList .star-btn');
+      [0, 2, 4].forEach(function (i) { if (stars[i]) stars[i].click(); });
+      await sleep(150);
+      q('#filterChips .seg-btn[data-filter="star"]').click();
+      await sleep(300);
+      report.afterStarFilter = { count: qa('#wordList .word-item').length, starCount: byId('starCount').textContent };
+      // 별표 단어 퀴즈로 풀기
+      var actionBtn = q('#listAction .list-action-btn');
+      report.hasActionBtn = !!actionBtn;
+      if (actionBtn) { actionBtn.click(); await sleep(400); }
+      report.quizStarted = { listActive: byId('panel-quiz').classList.contains('active'), runVisible: byId('quizRun').style.display !== 'none', progress: byId('quizProgress').textContent };
+      byId('quizStopBtn').click(); await sleep(150);
+      q('.tab-btn[data-tab="list"]').click(); await sleep(250);
+      // 별표 해제 → 목록에서 즉시 사라짐
+      var firstStarBtn = q('#wordList .star-btn.on');
+      if (firstStarBtn) firstStarBtn.click();
+      await sleep(200);
+      report.afterUnstar = { count: qa('#wordList .word-item').length, starCount: byId('starCount').textContent, stars: ev('JSON.stringify(wtStars)'), saved: JSON.parse(localStorage.getItem('wt_stars') || '[]').length };
+      // 전체 600 보기에서 별표 필터
+      q('#dayRow .day-chip[data-day="all"]').click();
+      await sleep(400);
+      q('#filterChips .seg-btn[data-filter="star"]').click();
+      await sleep(300);
+      report.allScope = { count: qa('#wordList .word-item').length, action: byId('listAction').textContent.trim() };
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'review') {
+      report.badges = { reviewCount: byId('reviewCount').textContent, mapText: byId('mapReviewText').textContent, mapGo: byId('mapReviewGo').textContent, pillDone: byId('mapReviewPill').classList.contains('done') };
+      q('.tab-btn[data-tab="map"]').click();
+      await sleep(400);
+      scrollToEl(byId('mapReviewPill'), 90);
+      await sleep(300);
+      report.badgesAfterMap = { mapText: byId('mapReviewText').textContent, mapGo: byId('mapReviewGo').textContent };
+      byId('mapReviewPill').click();
+      await sleep(400);
+      report.afterPill = { listActive: byId('panel-list').classList.contains('active'), filterActive: q('#filterChips .seg-btn.active') ? q('#filterChips .seg-btn.active').dataset.filter : null,
+        count: qa('#wordList .word-item').length, words: qa('#wordList .word-en').map(function (el) { return el.textContent; }), action: byId('listAction').textContent.trim() };
+      report.overflow = findOverflow(w, d);
+      scrollToEl(byId('filterChips'), 90);
+      await sleep(300);
+    } else if (view === 'review_flow') {
+      report.badges = { reviewCount: byId('reviewCount').textContent, mapText: byId('mapReviewText').textContent };
+      q('#filterChips .seg-btn[data-filter="review"]').click();
+      await sleep(300);
+      report.reviewFilter = { count: qa('#wordList .word-item').length, action: byId('listAction').textContent.trim(), words: qa('#wordList .word-en').map(function (el) { return el.textContent; }) };
+      // 1분 복습 화면의 오늘 복습 버튼
+      q('.tab-btn[data-tab="quiz"]').click(); await sleep(200);
+      q('.game-mode[data-gmode="review"]').click(); await sleep(200);
+      var dueBtn = byId('reviewDueBtn');
+      report.dueBtn = { visible: dueBtn.style.display !== 'none', text: dueBtn.textContent };
+      if (dueBtn.style.display !== 'none') { dueBtn.click(); await sleep(400); }
+      report.dueQuiz = { runVisible: byId('quizRun').style.display !== 'none', progress: byId('quizProgress').textContent };
+      byId('quizStopBtn').click(); await sleep(150);
+      // 오늘 복습 퀴즈로 풀기(단어장 액션 버튼)
+      q('.tab-btn[data-tab="list"]').click(); await sleep(200);
+      var actBtn = q('#listAction .list-action-btn');
+      report.reviewQuizBtn = !!actBtn;
+      if (actBtn) { actBtn.click(); await sleep(400); }
+      report.reviewQuiz = { runVisible: byId('quizRun').style.display !== 'none', progress: byId('quizProgress').textContent };
+      byId('quizStopBtn').click(); await sleep(150);
+      report.sched = JSON.parse(ev('(function(){var before=JSON.parse(JSON.stringify(wtReviewMap["002"]));wtReviewSchedule(WORDS.find(function(x){return x.id==="002"}),true);var after=JSON.parse(JSON.stringify(wtReviewMap["002"]));var before5=JSON.parse(JSON.stringify(wtReviewMap["005"]));recordWrong(WORDS.find(function(x){return x.id==="005"}));var after5=JSON.parse(JSON.stringify(wtReviewMap["005"]));return JSON.stringify({before:before,after:after,before5:before5,after5:after5,today:wtTodayStr(),dueCount:wtReviewDueWords().length});})()'));
+      // 망각곡선 stage 상승 체인: due 지난 stage 3 → 4 (+14일 → due = today+14)
+      report.chain = JSON.parse(ev('(function(){var w={id:"001"};wtReviewMap["001"]={stage:3,due:wtDateAdd(wtTodayStr(),-1),last:""};wtReviewSchedule(w,true);var a=JSON.parse(JSON.stringify(wtReviewMap["001"]));wtReviewMap["001"]={stage:5,due:wtDateAdd(wtTodayStr(),-1),last:""};wtReviewSchedule(w,true);var b=JSON.parse(JSON.stringify(wtReviewMap["001"]));wtReviewMap["001"]={stage:1,due:wtDateAdd(wtTodayStr(),1),last:wtTodayStr()};wtReviewSchedule(w,true);var c=JSON.parse(JSON.stringify(wtReviewMap["001"]));return JSON.stringify({today:wtTodayStr(),plus14:a,cap5:b,earlyNoAdvance:c});})()'));
+      // toggleDone → 외움 체크 시 stage1 내일 예약
+      report.learn = JSON.parse(ev('(function(){toggleDone("020");var a=JSON.parse(JSON.stringify(wtReviewMap["020"]||null));return JSON.stringify({after:a,done:localStorage.getItem("vocab_d1_020")});})()'));
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'backup') {
+      q('.tab-btn[data-tab="map"]').click();
+      await sleep(500);
+      scrollToEl(byId('backupSection'), 90);
+      await sleep(300);
+      report.sectionTitle = q('.backup-title') ? q('.backup-title').textContent : null;
+      report.overflow = findOverflow(w, d);
+    } else if (view === 'backup_flow') {
+      // 별표 2개 + 오답 상태 만들고 복사
+      var sb = qa('#wordList .star-btn');
+      sb[0].click(); await sleep(80);
+      sb[2].click(); await sleep(120);
+      q('.tab-btn[data-tab="map"]').click(); await sleep(400);
+      byId('backupCopyBtn').click(); await sleep(350);
+      var code = byId('backupCode').value;
+      report.code = { len: code.length, prefix: code.slice(0, 5), boxHidden: byId('backupCodeBox').hidden, msg: byId('backupMsg').textContent };
+      var payload = null;
+      try { payload = JSON.parse(w.atob(code.slice(5))); } catch (e) { payload = null; }
+      report.payload = payload ? { app: payload.app, v: payload.v, done: payload.done.length, stars: payload.stars.length, coins: payload.coins, wrong: Object.keys(payload.wrong).length, stickers: payload.stickers.length, review: Object.keys(payload.review).length, streak: payload.streak, dayBonus: payload.dayBonus.length, donePaid: payload.donePaid.length } : null;
+      // 상태 망가뜨리기: 별표 모두 해제 + 외웠어요 하나 해제 + 코인 변경
+      ev('wtStars.length=0; wtSaveStars(); renderStarBadges(); toggleDone("002"); wtCoins=999; wtSaveCoins();');
+      ev('renderStreakAndCoins(); renderList();');
+      report.broken = { stars: ev('wtStars.length'), starsSave: JSON.parse(localStorage.getItem('wt_stars') || '[]').length, coins: ev('wtCoins'), done002: localStorage.getItem('vocab_d1_002') };
+      // 잘못된 코드
+      byId('backupRestoreToggle').click(); await sleep(120);
+      report.restoreBoxShown = !byId('backupRestoreBox').hidden;
+      byId('backupInput').value = 'WT21-이건-엉터리-코드';
+      byId('backupCheckBtn').click(); await sleep(150);
+      report.badCode = { msg: byId('backupMsg').textContent, warn: byId('backupMsg').classList.contains('warn'), rowHidden: byId('backupConfirmRow').hidden };
+      // 정상 코드 복원
+      byId('backupInput').value = code;
+      byId('backupCheckBtn').click(); await sleep(200);
+      report.confirm = { rowShown: !byId('backupConfirmRow').hidden, text: byId('backupConfirmText').textContent };
+      byId('backupConfirmBtn').click(); await sleep(400);
+      report.restored = { stars: ev('wtStars.length'), starsSave: JSON.parse(localStorage.getItem('wt_stars') || '[]').length, coins: ev('wtCoins'), done002: localStorage.getItem('vocab_d1_002'),
+        starCount: byId('starCount').textContent, reviewCount: byId('reviewCount').textContent, wrongCount: byId('wrongCount').textContent,
+        msg: byId('backupMsg').textContent, confirmHidden: byId('backupConfirmRow').hidden,
+        streak: JSON.parse(localStorage.getItem('wt_streak') || '{}'), reviewMap: Object.keys(JSON.parse(localStorage.getItem('wt_review_map') || '{}')).length };
+      report.overflow = findOverflow(w, d);
+    }
+
+    report.errs = window.__errs;
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+
+  function findOverflow(w, d) {
+    var vw = w.innerWidth;
+    var out = [];
+    var els = d.body.querySelectorAll('*');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var cs = w.getComputedStyle(el);
+      if (cs.position === 'fixed') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (r.right > vw + 1.5 || r.left < -1.5)) {
+        var par = el.parentElement;
+        var clipped = false;
+        while (par && par !== d.body) {
+          var pcs = w.getComputedStyle(par);
+          if (/(hidden|auto|scroll)/.test(pcs.overflowX) || pcs.overflow === 'hidden' || pcs.overflow === 'auto' || pcs.overflow === 'scroll') { clipped = true; break; }
+          par = par.parentElement;
+        }
+        if (!clipped) out.push((el.tagName + '.' + (typeof el.className === 'string' ? el.className : '')).slice(0, 50) + ':' + Math.round(r.left) + '-' + Math.round(r.right));
+        if (out.length > 12) break;
+      }
+    }
+    return out;
+  }
+})();
+</script>
+</body>
+</html>
