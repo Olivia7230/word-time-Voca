@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v28 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  #p390 { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'quiz';
+  var f = document.getElementById('p390');
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function clearStore() {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  }
+  clearStore();
+  localStorage.setItem('wt_coins', '30');
+  localStorage.setItem('wt_streak', JSON.stringify({ last: '2026-12-30', count: 2, best: 2 }));
+
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+      var origErr = w.console && w.console.error ? w.console.error.bind(w.console) : null;
+      if (origErr) w.console.error = function () { window.__errs.push('console.error: ' + Array.prototype.map.call(arguments, String).join(' ')); origErr.apply(null, arguments); };
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = './index.html?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), Math.round(b.width), Math.round(b.height)]; };
+    var txt = function (el) { return el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : null; };
+    await sleep(800);
+    // Pretendard (Pickle app font) for a faithful 390px look
+    var PICKLE_FONTS = "@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 600; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 700; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 800; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2') format('woff2'); }\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }";
+    var st = d.createElement('style'); st.textContent = PICKLE_FONTS; d.head.appendChild(st);
+    try {
+      await Promise.all([d.fonts.load('400 24px Pretendard'), d.fonts.load('500 24px Pretendard'), d.fonts.load('700 24px Pretendard'), d.fonts.load('800 24px Pretendard'), d.fonts.load('26px WordTimeItim')]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(400);
+    var report = { view: view, errs: window.__errs };
+
+    if (view === 'quiz') {
+      q('.tab-btn[data-tab="quiz"]').click(); await sleep(400);
+      w.scrollTo(0, 0);
+      var setup = byId('quizSetup');
+      var tabs = qa('.tabs .tab-btn');
+      report.tabs = tabs.map(function (b) { return { text: txt(b), rect: r(b), clipped: b.scrollWidth > b.clientWidth, scrollW: b.scrollWidth, clientW: b.clientWidth, glyph: r(b.querySelector('.glyph')) }; });
+      report.tabBarRect = r(q('.tabs'));
+      report.tabBarText = txt(q('.tabs'));
+      report.activeTab = txt(q('.tab-btn.active'));
+      report.modes = qa('#gameModeChips .game-mode').map(function (b) { return txt(b); });
+      report.removeCheck = {
+        quizSetupCheerEl: !!byId('quizSetupCheer'),
+        qsCheerCssRules: (function () {
+          var n = 0;
+          Array.prototype.forEach.call(d.styleSheets, function (ss) {
+            try { Array.prototype.forEach.call(ss.cssRules, function (cr) { if (/qs-cheer|quizSetupCheer/.test(cr.cssText)) n++; }); } catch (e) {}
+          });
+          return n;
+        })(),
+        quizSetupCheerImgs: qa('#quizSetup .quiz-cheer-strip, #quizSetup .qs-cheer').length,
+        stripInQuizSetup: qa('#quizSetup .quiz-cheer-strip').length
+      };
+      report.setupImgs = qa('#quizSetup img').map(function (im) { return { id: im.id, cls: im.className, w: Math.round(im.getBoundingClientRect().width), h: Math.round(im.getBoundingClientRect().height), hasSrc: !!im.getAttribute('src') }; });
+      report.setupChildren = Array.prototype.map.call(setup.children, function (c) { return (c.id || c.className || c.tagName) + ':' + c.tagName; });
+      report.lastChildIsStart = setup.lastElementChild && setup.lastElementChild.id === 'startQuizBtn';
+      report.setupRect = r(setup);
+      report.buddyRect = r(byId('quizSetupBuddy'));
+      report.startRect = r(byId('startQuizBtn'));
+      report.gapAfterStart = Math.round(setup.getBoundingClientRect().bottom - byId('startQuizBtn').getBoundingClientRect().bottom);
+      report.boxPaddingBottom = w.getComputedStyle(setup).paddingBottom;
+      report.boxGap = w.getComputedStyle(setup).gap;
+      report.setupLeftRight = setup ? [Math.round(setup.getBoundingClientRect().left), Math.round(setup.getBoundingClientRect().right)] : null;
+      report.startWidth = r(byId('startQuizBtn'));
+      report.panelQuizRect = r(byId('panel-quiz'));
+      report.docHeight = d.documentElement.scrollHeight;
+      report.docWidth = d.documentElement.scrollWidth;
+      report.overflow = d.documentElement.scrollWidth - 390;
+      report.bodyOverflow = d.body.scrollWidth - 390;
+
+      // 다음 모드(짝·빈칸·철자·듣기) 설정 화면에도 같은 장식 줄이 없는지 확인
+      var modeIds = ['match', 'blank', 'spell', 'listen'];
+      report.otherSetups = {};
+      modeIds.forEach(function (m) {
+        var setupEl = byId(m + 'Setup');
+        report.otherSetups[m] = {
+          exists: !!setupEl,
+          stripInSetup: setupEl ? setupEl.querySelectorAll('.quiz-cheer-strip, .qs-cheer').length : null,
+          imgs: setupEl ? Array.prototype.map.call(setupEl.querySelectorAll('img'), function (im) { return im.id; }) : null,
+          lastChild: setupEl && setupEl.lastElementChild ? setupEl.lastElementChild.id : null
+        };
+      });
+
+      // 보존 확인: 퀴즈 실행 중 응원 줄(5명), 지도 스티커 도감, 축하 팝업 캐릭터
+      byId('startQuizBtn').click(); await sleep(300);
+      report.quizRunVisible = w.getComputedStyle(byId('quizRun')).display;
+      report.runCheerImgs = qa('#quizRunCheer img').length;
+      report.runCheerSameAsBefore = qa('#quizRunCheer.quiz-cheer-strip img').length;
+      byId('quizStopBtn').click(); await sleep(200);
+
+      // 짝 맞추기 실행 줄(3명) 그대로
+      q('#gameModeChips .game-mode[data-gmode="match"]').click(); await sleep(200);
+      byId('matchStartBtn').click(); await sleep(200);
+      report.matchRunCheerImgs = qa('#matchCheer img').length;
+      byId('matchStopBtn').click(); await sleep(150);
+      q('#gameModeChips .game-mode[data-gmode="quiz"]').click(); await sleep(200);
+
+      // 지도 탭 스티커 도감·맵 응원 친구 보존
+      q('.tab-btn[data-tab="map"]').click(); await sleep(700);
+      report.mapCheerImgs = qa('.map-cheer').length;
+      report.mapCheerFilled = qa('.map-cheer').filter(function (im) { return !!im.getAttribute('src'); }).length;
+      report.stickerBook = !!byId('stickerGrid') || qa('[id^="sticker"]').length;
+      report.stickerImgs = qa('#panel-map .sticker-card img, .sticker-item img').length;
+      report.mapHasCharacters = qa('#panel-map img').length;
+
+      // 축하 팝업
+      w.eval("showCelebration && showCelebration('DAY 1 CLEAR!', 20);");
+      await sleep(200);
+      report.celebVisible = byId('celebBackdrop') ? byId('celebBackdrop').classList.contains('show') : null;
+      report.celebChars = ['celebLeft', 'celebMain', 'celebRight'].map(function (id) { var el = byId(id); return { id: id, hasSrc: !!(el && el.getAttribute('src')) }; });
+      w.eval("hideCelebration && hideCelebration();");
+      await sleep(150);
+      report.celebHidden = byId('celebBackdrop') ? !byId('celebBackdrop').classList.contains('show') : null;
+
+      // 퀴즈 탭 복귀, 설정 화면 전체가 보이도록 스크롤
+      q('.tab-btn[data-tab="quiz"]').click(); await sleep(400);
+      var sb = setup.getBoundingClientRect();
+      var target = Math.max(0, Math.min(d.documentElement.scrollHeight - 844, Math.round(sb.bottom + w.scrollY - 844 + 18)));
+      w.scrollTo(0, target); await sleep(250);
+      report.scrollY = w.scrollY;
+      report.setupRectAfterScroll = r(setup);
+      report.startRectAfterScroll = r(byId('startQuizBtn'));
+      report.lastVisibleBottom = Math.round(d.elementFromPoint(195, 843) ? 843 : -1);
+      report.overflowAfter = d.documentElement.scrollWidth - 390;
+    }
+
+    report.errs = window.__errs;
+    report.overflowEnd = d.documentElement.scrollWidth - 390;
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
+</body>
+</html>
