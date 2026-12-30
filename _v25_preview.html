@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>WORD TIME v25 390px preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6F1; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; background: #FAF6F1; }
+</style>
+</head>
+<body>
+<iframe id="p390" width="390" height="844" title="390px preview"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var view = p.get('view') || 'map_done7';
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('p390');
+  var app = p.get('app') || './index.html';
+  if (h > 0) { f.style.height = h + 'px'; f.setAttribute('height', String(h)); }
+  window.__errs = [];
+  window.__report = null;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad3(n) { return ('00' + n).slice(-3); }
+  function clearStore() {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('wt_') === 0 || k.indexOf('vocab_d') === 0) localStorage.removeItem(k);
+    });
+  }
+  function seedDays(from, to) {
+    for (var d = from; d <= to; d++) {
+      for (var i = 1; i <= 20; i++) localStorage.setItem('vocab_d' + d + '_' + pad3((d - 1) * 20 + i), '1');
+    }
+  }
+  function seedPartial(day, n) {
+    for (var i = 1; i <= n; i++) localStorage.setItem('vocab_d' + day + '_' + pad3((day - 1) * 20 + i), '1');
+  }
+  clearStore();
+  if (view === 'map_done7') { seedDays(1, 7); localStorage.setItem('wt_coins', '140'); }
+  else if (view === 'map_done30') { seedDays(1, 30); localStorage.setItem('wt_coins', '600'); }
+  else if (view === 'map_doing') { seedPartial(1, 5); localStorage.setItem('wt_coins', '5'); }
+  else if (view === 'map_start') { /* empty */ }
+    var PICKLE_FONTS = "@font-face { font-family: 'Jua'; font-style: normal; font-weight: 400; font-display: block; src: url('https://fonts.gstatic.com/s/jua/v18/co3KmW9ljjAjcw.ttf') format('truetype'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 400; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2'); }\n@font-face { font-family: 'Pretendard'; font-style: normal; font-weight: 500; font-display: block; src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2'); }";
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    window.__w = w; window.__d = d;
+    try {
+      w.addEventListener('error', function (e) { window.__errs.push('error: ' + String(e.message || e.error)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String(e.reason)); });
+    } catch (e) {}
+    run(w, d).catch(function (err) {
+      window.__errs.push('run: ' + (err && err.stack ? err.stack : String(err)));
+      document.documentElement.dataset.ready = 'error';
+    });
+  });
+  f.src = app + '?v=' + Date.now();
+
+  async function run(w, d) {
+    var q = function (sel) { return d.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); };
+    var byId = function (id) { return d.getElementById(id); };
+    var r = function (el) { var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom), Math.round(b.width), Math.round(b.height)]; };
+    await sleep(800);
+    var st = d.createElement('style');
+    st.textContent = PICKLE_FONTS + '\nhtml::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; } html { scrollbar-width: none; }';
+    d.head.appendChild(st);
+    try {
+      await Promise.all([d.fonts.load('400 24px Pretendard'), d.fonts.load('500 24px Pretendard'), d.fonts.load('26px WordTimeItim')]);
+    } catch (e) { window.__errs.push('fontload: ' + e); }
+    await sleep(400);
+    q('.tab-btn[data-tab="map"]').click();
+    await sleep(900);
+    w.scrollTo(0, 0);
+    await sleep(200);
+    var noteEl = byId('mapGaugeNote');
+    var report = {
+      view: view,
+      note: noteEl ? noteEl.textContent : null,
+      noteRect: noteEl ? r(noteEl) : null,
+      noteClipped: noteEl ? (noteEl.scrollWidth > noteEl.clientWidth + 1) : null,
+      daysDone: byId('mapDaysDone') ? byId('mapDaysDone').textContent : null,
+      wordsDone: byId('mapWordsDone') ? byId('mapWordsDone').textContent : null,
+      gaugeWidth: byId('mapGaugeFill') ? byId('mapGaugeFill').style.width : null,
+      activeTab: (q('.tab-btn.active') || {}).textContent ? q('.tab-btn.active').textContent.trim() : null,
+      scrollY: w.scrollY,
+      overflow: d.documentElement.scrollWidth - 390,
+      errs: window.__errs,
+      report: null
+    };
+    window.__report = report;
+    document.documentElement.dataset.ready = view;
+  }
+})();
+</script>
