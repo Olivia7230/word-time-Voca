@@ -64,23 +64,28 @@
       })();
     }
 
+    function makeToneStream() {
+      var AC = w.AudioContext || w.webkitAudioContext;
+      var ctx = new AC();
+      var osc = ctx.createOscillator();
+      var dest = ctx.createMediaStreamDestination();
+      var gain = ctx.createGain();
+      gain.gain.value = 0.05;
+      osc.frequency.value = 440;
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start();
+      w.__hAudioCtx = ctx;
+      w.__hStream = dest.stream;
+      w.__hStreams = (w.__hStreams || []).concat([dest.stream]);
+      return dest.stream;
+    }
+
     function stubMic() {
       try {
-        var AC = w.AudioContext || w.webkitAudioContext;
-        var ctx = new AC();
-        var osc = ctx.createOscillator();
-        var dest = ctx.createMediaStreamDestination();
-        var gain = ctx.createGain();
-        gain.gain.value = 0.05;
-        osc.frequency.value = 440;
-        osc.connect(gain);
-        gain.connect(dest);
-        osc.start();
-        w.__hAudioCtx = ctx;
-        w.__hStream = dest.stream;
         Object.defineProperty(w.navigator, 'mediaDevices', {
           configurable: true,
-          value: { getUserMedia: function () { w.__gumCalls = (w.__gumCalls || 0) + 1; return Promise.resolve(dest.stream); } }
+          value: { getUserMedia: function () { w.__gumCalls = (w.__gumCalls || 0) + 1; return Promise.resolve(makeToneStream()); } }
         });
         log('mic stubbed');
       } catch (e) { log('stubMic err: ' + e); }
