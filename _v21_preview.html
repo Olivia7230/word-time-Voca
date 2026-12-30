@@ -76,12 +76,15 @@
     d.head.appendChild(st);
     await sleep(300);
     try {
-      await Promise.all([
-        d.fonts.load('400 24px Pretendard'), d.fonts.load('700 24px Pretendard'), d.fonts.load('800 24px Pretendard'),
-        d.fonts.load('26px WordTimeItim'), d.fonts.load('24px Jua')
+      await Promise.race([
+        Promise.all([
+          d.fonts.load('400 24px Pretendard'), d.fonts.load('700 24px Pretendard'), d.fonts.load('800 24px Pretendard'),
+          d.fonts.load('26px WordTimeItim'), d.fonts.load('24px Jua')
+        ]),
+        sleep(4000)
       ]);
     } catch (e) { window.__errs.push('fontload: ' + e); }
-    await sleep(500);
+    await sleep(400);
 
     var report = { view: view, scrollWidth: d.documentElement.scrollWidth };
     report.juaUsers = [];
