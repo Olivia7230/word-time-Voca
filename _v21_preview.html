@@ -42,10 +42,13 @@
   localStorage.setItem('wt_coins', '20');
   localStorage.setItem('wt_stickers', JSON.stringify(['chiikawa']));
   localStorage.setItem('wt_wrong_map', JSON.stringify({ '003': 1 }));
-  localStorage.setItem('wt_review_map', JSON.stringify({
-    '002': { stage: 1, due: yest, last: yest },
-    '005': { stage: 0, due: today, last: yest }
-  }));
+  if (p.get('noreview') === '1') { localStorage.removeItem('wt_review_map'); }
+  else {
+    localStorage.setItem('wt_review_map', JSON.stringify({
+      '002': { stage: 1, due: yest, last: yest },
+      '005': { stage: 0, due: today, last: yest }
+    }));
+  }
   localStorage.setItem('wt_stars', '[]');
 
   // Pickle 미니앱이 이름으로 제공하는 폰트(Pretendard)를 재현

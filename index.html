@@ -6664,7 +6664,7 @@ function updateSearchNote(q, scope, count) {
   let text;
   if (currentFilter === 'review') {
     text = `오늘 복습 단어 중 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>`;
-  } else if (scope === 'all' && currentDay !== 'all') {
+  } else if (scope === 'all' && currentDay !== 'all' && !searchAllScope) {
     text = `Day ${wtEscapeHtml(currentDay)}에는 없어서 <b>전체 600단어</b>에서 찾은 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>예요.`;
   } else if (scope === 'all') {
     text = `전체 600단어에서 <b>'${rawQ}'</b> 검색 결과 <b>${count}개</b>`;
