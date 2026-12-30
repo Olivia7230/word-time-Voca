@@ -7348,7 +7348,8 @@ document.getElementById('spellTiles').addEventListener('click', (e) => {
   wtSpellPlaceTile(Number(btn.dataset.tile));
 });
 document.getElementById('spellStage').addEventListener('click', (e) => {
-  if (wtSpell.answered && wtSpell.cheerActive && !wtSpell.failed && !wtSpell.revealed) {
+  const pop = e.target && e.target.closest ? e.target.closest('#spellCheerPop') : null;
+  if (pop && wtSpell.answered && wtSpell.cheerActive && !wtSpell.failed && !wtSpell.revealed) {
     stopSpellTimer();
     wtSpell.idx++;
     wtSpellShow();
@@ -7362,7 +7363,8 @@ document.getElementById('listenRetryWrongBtn').addEventListener('click', () => {
 document.getElementById('listenPlayBtn').addEventListener('click', () => wtListenPlay(1.0));
 document.getElementById('listenSlowBtn').addEventListener('click', () => wtListenPlay(0.8));
 document.getElementById('listenStage').addEventListener('click', (e) => {
-  if (wtListen.answered && wtListen.cheerActive) {
+  const pop = e.target && e.target.closest ? e.target.closest('#listenCheerPop') : null;
+  if (pop && wtListen.answered && wtListen.cheerActive) {
     if (wtListen.timer) { clearTimeout(wtListen.timer); wtListen.timer = null; }
     wtListen.idx++;
     wtListenShow();
